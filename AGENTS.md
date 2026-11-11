@@ -55,36 +55,33 @@ SPDX-License-Identifier: Apache-2.0
 
 - **never** use git worktrees without the user's explicit permission
 - **never** commit without the user's explicit permission
+- **never** use git stash without the user's explicit permission
 
 ## Code rules
 
-- use `r"""..."""` docstrings for math notation when needed
 - use descriptive parameter names (for example: `input_size`, `output_size`, `hidden_layers_sizes`)
 - use `*_activation` and `*_kwargs` naming patterns for layer options
 - validate input dimensions in `forward` methods with informative assertion messages
 
-## Documentation
+## Comment and docstring style
 
-- add docstrings for classes and functions
-- document arguments, returns, etc. using the Google Python Style Guide
+- docstrings are in the Google Python Style Guide, they document arguments, returns, etc.
+- use `r"""..."""` for math notation when needed
+- Python comments (beginning with `#`) start with a lowercase verb in most cases; if a comment starts with a noun, capitalize the first letter
+- keep comments short: say what the code does and why, not how
+
+## Documentation (Markdown)
+
 - **never** wrap lines in markdown `.md` files
 
-### `docs/`: markdown files
-
-Developer documents:
+Developer documents in `docs/`:
 
 - file names are `YEAR.NNN__<topic>__X-<tag>.md` with `NNN` a three-digit integer starting at `001` incremented per topic, `X` a counter for tags starting at `1`
 - `docs/features` has documents about new features
 - `docs/migrations` has documents about migrations (e.g., build systems, docs generator, ...)
 - `docs/surveys` has literature surveys
 
-User documents:
+User documents in `docs/`:
 
 - `docs/guides/` has workflows for users
 - `docs/releases` has changelogs
-
-## Comments in code
-
-- overall, keep comments concise and without redundancies in Hemingway style
-- start most Python comments (which begin with "#") with a lowercase verb
-- but if a comment starts with a noun, capitalize the first letter
