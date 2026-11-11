@@ -25,103 +25,269 @@ from dlk.nets.utils import (
 )
 
 # --------------------------------------
+# Utilities
+# --------------------------------------
+
+
+def conv1d_output_length(
+    input_length: int,
+    kernel_size: int | Sequence[int],
+    stride: int | Sequence[int] = 1,
+    padding: int | str | Sequence[int] = 0,
+    dilation: int | Sequence[int] = 1,
+) -> int:
+    """Return the output sequence length of a 1D convolution.
+
+    Follows the length arithmetic of ``nn.Conv1d``, which also accepts a
+    one-element tuple for each integer argument.
+
+    Args:
+        input_length: Sequence length of the input tensor.
+        kernel_size: Kernel size of the convolution.
+        stride: Stride of the convolution.
+        padding: Padding of the convolution, or ``"same"`` or ``"valid"``.
+        dilation: Dilation of the convolution.
+
+    Returns:
+        Sequence length of the output tensor.
+    """
+
+    def first(value: int | Sequence[int]) -> int:
+        # unpack a one-element tuple, as `nn.Conv1d` accepts `(n,)` for `n`
+        return value if isinstance(value, int) else value[0]
+
+    if "same" == padding:
+        return input_length
+    if isinstance(padding, str):  # "valid"
+        padding = 0
+    receptive_length = first(dilation) * (first(kernel_size) - 1) + 1
+    padded_length = input_length + 2 * first(padding)
+    return (padded_length - receptive_length) // first(stride) + 1
+
+
+# --------------------------------------
 # Convolutional Nets
 # --------------------------------------
 
 
 class ConvNet(nn.Module):
     """
-    Build a convolutional network with optional dense output layers.
+    Build a convolutional network with optional pooling and dense layers.
+
+    The network chains convolution layers, an optional adaptive average pooling,
+    and optional dense layers::
+
+        [conv -> activation -> dropout] x n -> [pool] -> flatten
+            -> [dense -> activation -> dropout] x m -> [output -> activation]
+
+    The first dense layer takes the flattened output of the convolution layers,
+    whose size the network derives from ``pool_conv_output_size``, which fixes
+    the length after pooling, or else from ``input_length``.
 
     Args:
         input_channels: Number of input channels.
-        hidden_conv_layers_channels_mult: Multipliers for hidden convolution channels.
-        hidden_conv_layers_kernels: Kernel sizes for hidden convolution layers.
-        hidden_conv_layers_activation: Optional activation after convolution layers.
-        hidden_conv_layers_kwargs: Optional keyword arguments for convolution layers.
-        hidden_dense_input_size: Input feature size for first dense layer.
+        input_length: Expected sequence length, or ``None`` to disable checks;
+          required by dense layers without pooling.
+        hidden_conv_layers_channels: Output channels of each convolution layer.
+        hidden_conv_layers_channels_mult: Output channels of each convolution
+          layer as multiples of ``input_channels``, an alternative to
+          ``hidden_conv_layers_channels``; defaults to ``(8, 16, 32)``.
+        hidden_conv_layers_kernels: Kernel size of each convolution layer.
+        hidden_conv_layers_strides: Stride of each convolution layer; defaults
+          to the stride in ``hidden_conv_layers_kwargs``, or else 1.
+        hidden_conv_layers_activation: Activation after each convolution layer;
+          ``True`` for ReLU, ``False`` for no activation.
+        hidden_conv_layers_kwargs: Optional keyword arguments for all
+          convolution layers.
+        pool_conv_output_size: Output length of an adaptive average pooling
+          after the convolution layers, or ``None`` to disable pooling.
         hidden_dense_layers_sizes: Width of each hidden dense layer.
-        hidden_dense_layers_activation: Optional activation after dense layers.
+        hidden_dense_layers_activation: Activation after each hidden dense layer;
+          ``True`` for ReLU, ``False`` for no activation.
         hidden_dense_layers_kwargs: Optional keyword arguments for dense layers.
-        output_size: Output feature size of the output layer.
-        output_layer_activation: Optional activation after output layer.
-        output_layer_kwargs: Optional keyword arguments for output layer.
-        use_dropout: Dropout probability, or ``False`` to disable dropout.
+        output_size: Output size of the output layer, or ``None`` to disable
+          the output layer.
+        output_layer_activation: Optional activation after the output layer.
+        output_layer_kwargs: Optional keyword arguments for the output layer.
+        dropout: Dropout probability after each hidden layer; ``0`` disables
+          dropout.
     """
 
     def __init__(
         self,
         input_channels: int,
-        hidden_conv_layers_channels_mult: Sequence[int] = (8, 16, 32),
+        input_length: int | None = None,
+        hidden_conv_layers_channels: Sequence[int] | None = None,
+        hidden_conv_layers_channels_mult: Sequence[int] | None = None,
         hidden_conv_layers_kernels: Sequence[int] = (3, 3, 3),
-        hidden_conv_layers_activation: nn.Module | None = nn.ReLU(),
+        hidden_conv_layers_strides: Sequence[int] | None = None,
+        hidden_conv_layers_activation: nn.Module | bool = True,
         hidden_conv_layers_kwargs: dict[str, Any] | None = None,
-        hidden_dense_input_size: int | None = None,
+        pool_conv_output_size: int | None = None,
         hidden_dense_layers_sizes: Sequence[int] = (),
-        hidden_dense_layers_activation: nn.Module | None = nn.ReLU(),
+        hidden_dense_layers_activation: nn.Module | bool = True,
         hidden_dense_layers_kwargs: dict[str, Any] | None = None,
         output_size: int | None = None,
         output_layer_activation: nn.Module | None = None,
         output_layer_kwargs: dict[str, Any] | None = None,
-        use_dropout: float | bool = False,
+        dropout: float = 0.0,
     ) -> None:
         super().__init__()
-        # set default layer kwargs
+        if input_length is not None and input_length <= 0:
+            raise ValueError(f"input length must be positive, got {input_length=}")
+        if pool_conv_output_size is not None and pool_conv_output_size <= 0:
+            raise ValueError(
+                f"pool output size must be positive, got {pool_conv_output_size=}"
+            )
+        if not 0 <= dropout < 1:
+            raise ValueError(f"invalid arg: {dropout=} must be in [0, 1)")
+
+        # copy to avoid modifying input args
         hidden_conv_layers_kwargs = dict(hidden_conv_layers_kwargs or {})
         hidden_dense_layers_kwargs = dict(hidden_dense_layers_kwargs or {})
         output_layer_kwargs = dict(output_layer_kwargs or {})
+
+        def resolve_activation(activation: nn.Module | bool) -> nn.Module | None:
+            # map `True` to ReLU and `False` to no activation
+            if isinstance(activation, bool):
+                return nn.ReLU() if activation else None
+            return activation
+
         # set from arguments
         self.input_channels = input_channels
-        self.hidden_conv_layers_activation = hidden_conv_layers_activation
-        self.hidden_dense_layers_activation = hidden_dense_layers_activation
+        self.input_length = input_length
+        self.hidden_conv_layers_activation = resolve_activation(
+            hidden_conv_layers_activation
+        )
+        self.hidden_dense_layers_activation = resolve_activation(
+            hidden_dense_layers_activation
+        )
         self.output_layer_activation = output_layer_activation
-        if use_dropout:
-            self.dropout = nn.Dropout(use_dropout)
-        else:
-            self.dropout = None
+        self.dropout = nn.Dropout(dropout) if 0 < dropout else None
+
+        # resolve channels of convolution layers
+        if hidden_conv_layers_channels is None:
+            if hidden_conv_layers_channels_mult is None:
+                hidden_conv_layers_channels_mult = (8, 16, 32)  # set default
+            hidden_conv_layers_channels = [
+                mult * input_channels for mult in hidden_conv_layers_channels_mult
+            ]
+        elif hidden_conv_layers_channels_mult is not None:
+            raise ValueError(
+                "invalid args: give hidden_conv_layers_channels or "
+                "hidden_conv_layers_channels_mult, not both"
+            )
+        num_conv_layers = len(hidden_conv_layers_channels)
+        if len(hidden_conv_layers_kernels) != num_conv_layers:
+            raise ValueError(
+                f"expected {num_conv_layers} kernel sizes, got "
+                f"{len(hidden_conv_layers_kernels)=}"
+            )
+
+        # resolve strides of convolution layers
+        if hidden_conv_layers_strides is None:
+            stride = hidden_conv_layers_kwargs.pop("stride", 1)
+            hidden_conv_layers_strides = [stride] * num_conv_layers
+        elif "stride" in hidden_conv_layers_kwargs:
+            raise ValueError(
+                "invalid args: give hidden_conv_layers_strides or a stride in "
+                "hidden_conv_layers_kwargs, not both"
+            )
+        elif len(hidden_conv_layers_strides) != num_conv_layers:
+            raise ValueError(
+                f"expected {num_conv_layers} strides, got "
+                f"{len(hidden_conv_layers_strides)=}"
+            )
+
         # create hidden convolutional layers
-        assert len(hidden_conv_layers_channels_mult) == len(hidden_conv_layers_kernels)
         in_channels = input_channels
         self.hidden_conv_layers = nn.ModuleList()
-        for channel_mult, kernel_size in zip(
-            hidden_conv_layers_channels_mult, hidden_conv_layers_kernels
+        for out_channels, kernel_size, stride in zip(
+            hidden_conv_layers_channels,
+            hidden_conv_layers_kernels,
+            hidden_conv_layers_strides,
+            strict=True,
         ):
-            out_channels = channel_mult * input_channels
             layer = nn.Conv1d(
-                in_channels, out_channels, kernel_size, **hidden_conv_layers_kwargs
+                in_channels,
+                out_channels,
+                kernel_size,
+                stride=stride,
+                **hidden_conv_layers_kwargs,
             )
             self.hidden_conv_layers.append(layer)
             in_channels = out_channels
         self.conv_output_channels = in_channels
+
+        # resolve sequence length after convolutional layers
+        self.conv_output_length: int | None = None
+        if input_length is not None:
+            length = input_length
+            for layer in self.hidden_conv_layers:
+                conv = cast(nn.Conv1d, layer)
+                length = conv1d_output_length(
+                    length,
+                    conv.kernel_size,
+                    stride=conv.stride,
+                    padding=conv.padding,
+                    dilation=conv.dilation,
+                )
+                if length <= 0:
+                    raise ValueError(
+                        f"convolutional layers reduce {input_length=} to {length=}"
+                    )
+            self.conv_output_length = length
+
+        # create pooling layer, which fixes the sequence length
+        if pool_conv_output_size is not None:
+            self.pool = nn.AdaptiveAvgPool1d(pool_conv_output_size)
+            self.conv_output_length = pool_conv_output_size
+        else:
+            self.pool = None
+
+        # resolve input size of dense layers (flattened conv output size)
+        in_size: int | None = None
+        if self.conv_output_length is not None:
+            in_size = self.conv_output_channels * self.conv_output_length
+        elif 0 < len(hidden_dense_layers_sizes) or output_size is not None:
+            raise ValueError(
+                "dense layers require the size of the flattened conv output; "
+                "set pool_conv_output_size or input_length"
+            )
+
         # create hidden dense layers
-        assert hidden_dense_input_size is not None or 0 == len(
-            hidden_dense_layers_sizes
-        )
-        in_size = hidden_dense_input_size
         self.hidden_dense_layers = nn.ModuleList()
         for layer_size in hidden_dense_layers_sizes:
             assert in_size is not None
             layer = nn.Linear(in_size, layer_size, **hidden_dense_layers_kwargs)
             self.hidden_dense_layers.append(layer)
             in_size = layer_size
+
         # create output layer
-        if in_size is not None and output_size is not None:
+        if output_size is not None:
+            assert in_size is not None
             self.output_layer = nn.Linear(in_size, output_size, **output_layer_kwargs)
         else:
             self.output_layer = None
+
         # initialize parameters
         self.init_parameters()
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Applies the model function: y = model(x)
+        """Apply the forward function: ``y = net(x)``.
 
         Args:
             x: Input tensor with shape ``(batch, channels, length)``.
 
         Returns:
-            Output tensor after convolutional and optional dense layers.
+            Flat output tensor with shape ``(batch, features)``.
         """
-        assert x.size(1) == self.input_channels, f"{x.size(1)=}, {self.input_channels=}"
+        assert (
+            3 == x.dim() and x.size(1) == self.input_channels
+        ), f"expected shape (batch, {self.input_channels}, length), got {tuple(x.shape)}"
+        assert (
+            self.input_length is None or x.size(2) == self.input_length
+        ), f"expected input length {self.input_length}, got {x.size(2)}"
         h = x
         # apply hidden convolutional layers
         for layer in self.hidden_conv_layers:
@@ -130,6 +296,9 @@ class ConvNet(nn.Module):
                 h = self.hidden_conv_layers_activation(h)
             if self.dropout is not None:
                 h = self.dropout(h)
+        # apply pooling layer
+        if self.pool is not None:
+            h = self.pool(h)
         h = torch.flatten(h, 1)
         # apply hidden dense layers
         for layer in self.hidden_dense_layers:
@@ -151,19 +320,19 @@ class ConvNet(nn.Module):
         """Return the shape of one input sample, excluding the batch dimension.
 
         Returns:
-            The 2D shape ``(input_channels, None)``; the network constrains no
-            sequence length.
+            The 2D shape ``(input_channels, input_length)``; the length entry is
+            ``None`` when ``input_length`` disables the length check.
         """
-        return (self.input_channels, None)
+        return (self.input_channels, self.input_length)
 
     def resolve_output_shape(self) -> tuple[int | None, ...]:
         """Return the shape of one output sample, excluding the batch dimension.
 
         `forward` flattens the convolution stack unconditionally, so the output
         is 1D in every configuration. Its width comes from the output layer,
-        from the last hidden dense layer when there is no output layer, and is
-        unknown when there is neither, the flattened width then following a
-        sequence length the network does not constrain.
+        from the last hidden dense layer when there is no output layer, and from
+        the flattened conv output when there is neither; that width is unknown
+        without ``pool_conv_output_size`` and ``input_length``.
 
         Returns:
             The 1D output shape.
@@ -173,20 +342,22 @@ class ConvNet(nn.Module):
         if 0 < len(self.hidden_dense_layers):
             last_dense_layer = cast(nn.Linear, self.hidden_dense_layers[-1])
             return (last_dense_layer.out_features,)
-        return (None,)
+        if self.conv_output_length is None:
+            return (None,)
+        return (self.conv_output_channels * self.conv_output_length,)
 
     def init_parameters(self) -> None:
-        """Initialize trainable parameters with layer-aware gains."""
+        """Initialize trainable parameters with the gains of their activations."""
         # initialize hidden convolutional layers
         gain = get_gain(self.hidden_conv_layers_activation, default="conv1d")
         for layer in self.hidden_conv_layers:
             set_init_parameters(layer, gain)
         # initialize hidden dense layers
-        gain = get_gain(self.hidden_dense_layers_activation, default="conv1d")
+        gain = get_gain(self.hidden_dense_layers_activation, default="linear")
         for layer in self.hidden_dense_layers:
             set_init_parameters(layer, gain)
         # initialize output layer
-        gain = get_gain(self.output_layer_activation, default="conv1d")
+        gain = get_gain(self.output_layer_activation, default="linear")
         if self.output_layer is not None:
             set_init_parameters(self.output_layer, gain, bias_scale=0.0)
 
@@ -949,28 +1120,19 @@ class UniversalMultiLevelBlock(nn.Module):
         Returns:
             Sequence length of the output tensor.
         """
-
-        def first(value: Any) -> Any:
-            # unpack a one-element tuple, as `nn.Conv1d` accepts `(n,)` for `n`
-            return value[0] if isinstance(value, (tuple, list)) else value
-
         # scale up as `interpolate` does
         length = input_length
         if 1.0 < self.scale_factor:
             length = math.floor(length * self.scale_factor)
 
         # apply convolution
-        padding = self.conv_kwargs["padding"]
-        if "same" == padding:
-            return length
-        if "valid" == padding:
-            padding = 0
-        padding = first(padding)
-        dilation = first(self.conv_kwargs.get("dilation", 1))
-        stride = self.conv_kwargs["stride"]
-        return (
-            length + 2 * padding - dilation * (self.kernel_size - 1) - 1
-        ) // stride + 1
+        return conv1d_output_length(
+            length,
+            self.kernel_size,
+            stride=self.conv_kwargs["stride"],
+            padding=self.conv_kwargs["padding"],
+            dilation=self.conv_kwargs.get("dilation", 1),
+        )
 
     def init_parameters(self) -> None:
         """Initialize trainable parameters for all active convolutional layers.

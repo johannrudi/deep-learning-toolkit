@@ -89,9 +89,9 @@ def _build_convnet() -> Case:
     # Two kernel-3 convolutions shorten length 16 to 12, at 4 channels.
     net = ConvNet(
         input_channels=1,
+        input_length=16,
         hidden_conv_layers_channels_mult=(2, 4),
         hidden_conv_layers_kernels=(3, 3),
-        hidden_dense_input_size=4 * 12,
         hidden_dense_layers_sizes=(8,),
         output_size=3,
     )

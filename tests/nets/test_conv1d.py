@@ -18,29 +18,144 @@ from dlk.nets.conv1d import (
     ConvNeXtBlock,
     ConvResNet,
     UniversalMultiLevelBlock,
+    conv1d_output_length,
 )
 
 
 def test_convnet_forward_output_shape() -> None:
     """Run a forward pass for ``ConvNet`` and validate output shape."""
     input_channels = 1
-    input_size = 16
-    hidden_conv_layers_channels_mult = [2, 4, 8]
-    hidden_dense_input_size = (
-        input_size - 2 * len(hidden_conv_layers_channels_mult)
-    ) * hidden_conv_layers_channels_mult[-1]
+    input_length = 16
     net = ConvNet(
         input_channels=input_channels,
+        input_length=input_length,
         output_size=2,
-        hidden_conv_layers_channels_mult=hidden_conv_layers_channels_mult,
-        hidden_dense_input_size=hidden_dense_input_size,
+        hidden_conv_layers_channels_mult=[2, 4, 8],
         hidden_dense_layers_sizes=[32, 32],
     )
-    x = torch.ones((1, input_channels, input_size))
+    x = torch.ones((1, input_channels, input_length))
 
     y = net(x)
 
     assert y.shape == (1, 2)
+    assert net.conv_output_length == input_length - 2 * 3
+    assert net.resolve_input_shape() == (input_channels, input_length)
+    assert net.resolve_output_shape() == (2,)
+
+
+def test_convnet_adaptive_pooling_accepts_any_length() -> None:
+    """Validate that pooling makes the dense head independent of the length."""
+    net = ConvNet(
+        input_channels=3,
+        hidden_conv_layers_channels=(32, 64, 64),
+        hidden_conv_layers_kernels=(7, 7, 7),
+        hidden_conv_layers_strides=(1, 2, 2),
+        hidden_conv_layers_kwargs={"padding": 3},
+        pool_conv_output_size=1,
+        output_size=64,
+    )
+    strides = [cast(nn.Conv1d, layer).stride for layer in net.hidden_conv_layers]
+    assert strides == [(1,), (2,), (2,)]
+    assert net.resolve_input_shape() == (3, None)
+    assert net.resolve_output_shape() == (64,)
+    assert cast(nn.Linear, net.output_layer).in_features == 64
+
+    for input_length in (17, 100):
+        y = net(torch.randn(2, 3, input_length))
+        assert y.shape == (2, 64)
+
+
+def test_convnet_flat_width_without_dense_layers() -> None:
+    """Validate the output width of a ``ConvNet`` without dense layers."""
+    net = ConvNet(
+        input_channels=2,
+        hidden_conv_layers_channels=(4, 6),
+        hidden_conv_layers_kernels=(3, 3),
+        pool_conv_output_size=5,
+    )
+    y = net(torch.randn(2, 2, 40))
+    assert net.resolve_output_shape() == (30,)
+    assert y.shape == (2, 30)
+
+    net = ConvNet(input_channels=2, hidden_conv_layers_kernels=(3, 3, 3))
+    assert net.resolve_output_shape() == (None,)
+
+
+def test_convnet_activation_flags() -> None:
+    """Validate that ``True`` gives ReLU and ``False`` no activation."""
+    net = ConvNet(
+        input_channels=1,
+        input_length=8,
+        hidden_conv_layers_activation=False,
+        hidden_dense_layers_sizes=(4,),
+        hidden_dense_layers_activation=nn.Tanh(),
+    )
+    assert net.hidden_conv_layers_activation is None
+    assert isinstance(net.hidden_dense_layers_activation, nn.Tanh)
+    assert isinstance(ConvNet(1).hidden_conv_layers_activation, nn.ReLU)
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"input_length": 0}, "input length must be positive"),
+        ({"pool_conv_output_size": 0}, "pool output size must be positive"),
+        ({"dropout": 1.0}, "dropout"),
+        (
+            {
+                "hidden_conv_layers_channels": (4, 4, 4),
+                "hidden_conv_layers_channels_mult": (4, 4, 4),
+            },
+            "not both",
+        ),
+        ({"hidden_conv_layers_kernels": (3, 3)}, "kernel sizes"),
+        ({"hidden_conv_layers_strides": (1, 2)}, "strides"),
+        (
+            {
+                "hidden_conv_layers_strides": (1, 1, 1),
+                "hidden_conv_layers_kwargs": {"stride": 2},
+            },
+            "not both",
+        ),
+        ({"input_length": 6}, "reduce"),
+        ({"hidden_dense_layers_sizes": (8,)}, "pool_conv_output_size or input_length"),
+        ({"output_size": 3}, "pool_conv_output_size or input_length"),
+    ],
+)
+def test_convnet_rejects_invalid_args(kwargs: dict[str, Any], message: str) -> None:
+    """Reject invalid arguments with ``ValueError``."""
+    with pytest.raises(ValueError, match=message):
+        ConvNet(input_channels=1, **kwargs)
+
+
+def test_convnet_input_checks() -> None:
+    """Validate the checks of the input shape in ``forward``."""
+    net = ConvNet(input_channels=2, input_length=16)
+    with pytest.raises(AssertionError, match="input length"):
+        net(torch.randn(1, 2, 15))
+    with pytest.raises(AssertionError, match="expected shape"):
+        net(torch.randn(1, 3, 16))
+    with pytest.raises(AssertionError, match="expected shape"):
+        net(torch.randn(2, 16))
+
+
+@pytest.mark.parametrize(
+    "conv_kwargs",
+    [
+        {},
+        {"padding": 2},
+        {"padding": "same"},
+        {"padding": "valid", "stride": 3},
+        {"padding": (1,), "stride": (2,), "dilation": (2,)},
+        {"stride": 2, "dilation": 3},
+    ],
+)
+def test_conv1d_output_length_matches_conv1d(conv_kwargs: dict[str, Any]) -> None:
+    """Validate ``conv1d_output_length`` against ``nn.Conv1d``."""
+    input_length, kernel_size = 23, 4
+    conv = nn.Conv1d(1, 1, kernel_size, **conv_kwargs)
+    y = conv(torch.randn(1, 1, input_length))
+    assert conv1d_output_length(input_length, kernel_size, **conv_kwargs) == y.size(2)
 
 
 def test_convresnet_forward_without_mlp_head() -> None:
