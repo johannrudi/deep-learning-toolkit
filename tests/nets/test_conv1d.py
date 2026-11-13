@@ -139,6 +139,53 @@ def test_convnet_input_checks() -> None:
         net(torch.randn(2, 16))
 
 
+def test_convnet_state_dict_keys_unchanged() -> None:
+    """Validate that the flag off leaves the `state_dict` keys of `ConvNet` untouched."""
+    net = ConvNet(
+        input_channels=1,
+        input_length=16,
+        hidden_dense_layers_sizes=[8],
+        output_size=3,
+    )
+    assert not any("parametrizations" in key for key in net.state_dict())
+
+
+def test_convnet_spectral_norm_wraps_every_layer() -> None:
+    """Wrap every convolution, hidden dense layer, and the output layer."""
+    input_channels, input_length = 2, 32
+    net_kwargs: dict[str, Any] = {
+        "input_channels": input_channels,
+        "input_length": input_length,
+        "hidden_conv_layers_channels_mult": [2, 4, 8],
+        "hidden_conv_layers_strides": [1, 2, 2],
+        "hidden_dense_layers_sizes": [32, 16],
+        "output_size": 3,
+    }
+    net = ConvNet(**net_kwargs, enable_spectral_norm=True)
+    net_plain = ConvNet(**net_kwargs)
+
+    # wrap all 3 convolutions, 2 hidden dense layers, and the output layer
+    layers = [m for m in net.modules() if isinstance(m, nn.Conv1d | nn.Linear)]
+    assert len(layers) == 6
+    assert all(parametrize.is_parametrized(m, "weight") for m in layers)
+
+    # keep the length arithmetic and the output shape of the unwrapped network
+    assert net.conv_output_length == net_plain.conv_output_length
+    assert net.resolve_output_shape() == net_plain.resolve_output_shape()
+    x = torch.randn(4, input_channels, input_length)
+    assert net(x).shape == net_plain(x).shape == (4, 3)
+
+    # five training forwards let the power iteration converge sigma to 1
+    net.train()
+    for _ in range(5):
+        net(x)
+    net.eval()
+    for layer in layers:
+        weight = cast(torch.Tensor, layer.weight).detach()
+        sigma = torch.linalg.matrix_norm(weight.flatten(1), ord=2)
+        torch.testing.assert_close(sigma, torch.tensor(1.0), rtol=1e-3, atol=1e-3)
+
+
 @pytest.mark.parametrize(
     "conv_kwargs",
     [

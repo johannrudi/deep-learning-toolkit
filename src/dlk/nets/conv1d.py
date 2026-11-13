@@ -111,6 +111,14 @@ class ConvNet(nn.Module):
         output_layer_kwargs: Optional keyword arguments for the output layer.
         dropout: Dropout probability after each hidden layer; ``0`` disables
           dropout.
+        enable_spectral_norm: If ``True``, wrap every convolution, hidden dense
+          layer, and the output layer with `parametrizations.spectral_norm`.
+
+    Spectral normalization alone does not bound the Lipschitz constant of the
+    network: each convolution exceeds its normalized kernel matrix by up to a
+    factor ``sqrt(kernel_size)``, and pooling to a length above the conv output
+    length repeats entries; see Section 1.1 of
+    docs/features/2026.007__conv_spectral_norm__1-plan.md.
     """
 
     def __init__(
@@ -131,6 +139,7 @@ class ConvNet(nn.Module):
         output_layer_activation: nn.Module | None = None,
         output_layer_kwargs: dict[str, Any] | None = None,
         dropout: float = 0.0,
+        enable_spectral_norm: bool = False,
     ) -> None:
         super().__init__()
         if input_length is not None and input_length <= 0:
@@ -164,6 +173,7 @@ class ConvNet(nn.Module):
         )
         self.output_layer_activation = output_layer_activation
         self.dropout = nn.Dropout(dropout) if 0 < dropout else None
+        self.enable_spectral_norm = enable_spectral_norm
 
         # resolve channels of convolution layers
         if hidden_conv_layers_channels is None:
@@ -215,6 +225,8 @@ class ConvNet(nn.Module):
                 stride=stride,
                 **hidden_conv_layers_kwargs,
             )
+            if enable_spectral_norm:
+                layer = set_spectral_norm(layer)
             self.hidden_conv_layers.append(layer)
             in_channels = out_channels
         self.conv_output_channels = in_channels
@@ -260,13 +272,18 @@ class ConvNet(nn.Module):
         for layer_size in hidden_dense_layers_sizes:
             assert in_size is not None
             layer = nn.Linear(in_size, layer_size, **hidden_dense_layers_kwargs)
+            if enable_spectral_norm:
+                layer = set_spectral_norm(layer)
             self.hidden_dense_layers.append(layer)
             in_size = layer_size
 
         # create output layer
         if output_size is not None:
             assert in_size is not None
-            self.output_layer = nn.Linear(in_size, output_size, **output_layer_kwargs)
+            output_layer = nn.Linear(in_size, output_size, **output_layer_kwargs)
+            if enable_spectral_norm:
+                output_layer = set_spectral_norm(output_layer)
+            self.output_layer = output_layer
         else:
             self.output_layer = None
 

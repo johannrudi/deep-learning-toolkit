@@ -8,12 +8,14 @@ See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md`` (decisions 11
 and 15).
 """
 
-from typing import cast
+from typing import TypeVar, cast
 
 import torch
 import torch.nn as nn
 from torch.nn.utils import parametrize
 from torch.nn.utils.parametrizations import _SpectralNorm, spectral_norm
+
+M = TypeVar("M", bound=nn.Module)
 
 
 def get_weight_parametrizations(
@@ -52,18 +54,19 @@ def get_spectral_norm(layer: nn.Module) -> tuple[_SpectralNorm, torch.Tensor] | 
     return None
 
 
-def set_spectral_norm(layer: nn.Module) -> nn.Module:
+def set_spectral_norm(layer: M) -> M:
     """Wrap a layer with `parametrizations.spectral_norm`, unless already wrapped.
 
     Args:
         layer: Layer whose weight should be spectrally normalized.
 
     Returns:
-        The wrapped layer, or `layer` itself if it is already wrapped.
+        `layer` itself, wrapped in place; its type is kept for type checkers.
     """
-    if get_spectral_norm(layer) is not None:
-        return layer
-    return spectral_norm(layer)
+    if get_spectral_norm(layer) is None:
+        # wrap in place, as `spectral_norm` returns the module it was given
+        spectral_norm(layer)
+    return layer
 
 
 class DepthwiseSpectralNorm(nn.Module):
