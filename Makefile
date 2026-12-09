@@ -11,11 +11,12 @@
 
 # Settings --------------------------------------------------------------------
 
-# set the directories with Python files to format, lint, compile, and clean
-PY_DIRS := src/dlk tests examples
+# set the tests to run; empty runs all
+# (e.g., make test TESTS="tests/<file path>.py::<test name>")
+TESTS ?=
 
-# set the directory with the benchmarks, which 'make test' does not run
-BENCH_DIR := benchmarks
+# set the directory with pytest-benchmarks
+BENCHMARKS_DIR := benchmarks
 
 # set the citation file to sync on version bumps; a missing file skips the sync
 CITATION_FILE := CITATION.cff
@@ -29,25 +30,20 @@ RELEASE_NOTES = docs/releases/v$(VERSION).md
 RELEASE_NOTES_TITLE := ^\# Release v
 
 # set the files and directories to remove with 'make clean'
-CLEAN_FILES := site dist .pytest_cache
+CLEAN_FILES := site dist .pytest_cache .ruff_cache
 
 # set the files and directories to remove with 'make distclean', besides those
 # of 'make clean'
 DISTCLEAN_FILES := .venv
 
-# set the tests to run; empty runs all
-# (e.g., make test TESTS="tests/loss/test_x.py::test_y")
-TESTS ?=
-
 # Commands --------------------------------------------------------------------
 
 # skip syncing so 'uv run' keeps the groups chosen at 'uv sync'
 UV_RUN        := uv run --no-sync
-ISORT         := $(UV_RUN) isort
-BLACK         := $(UV_RUN) black
-LINT          := $(UV_RUN) basedpyright
 COMPILE       := $(UV_RUN) python -m compileall -q
 PYTEST        := $(UV_RUN) pytest
+RUFF          := $(UV_RUN) ruff
+TY            := $(UV_RUN) ty
 LICENSE_CHECK := $(UV_RUN) reuse lint
 DOCS          := $(UV_RUN) zensical
 CFF           := uvx cffconvert --validate
@@ -71,24 +67,33 @@ help: ## Show this message
 
 # Format & static check targets -----------------------------------------------
 
-.PHONY: format format-check lint license-check compile
+.PHONY: check format-check format-fix lint-check lint-fix type-check
 
-format: ## Format Python files with isort and black
-	$(ISORT) $(PY_DIRS)
-	$(BLACK) $(PY_DIRS)
+check: format-check lint-check type-check ## Run all code checks (without modifying files)
 
-format-check: ## Check isort and black formatting without modifying files
-	$(ISORT) --check $(PY_DIRS)
-	$(BLACK) --check $(PY_DIRS)
+format-check: ## Check formatting with ruff (without modifying files)
+	$(RUFF) format --check
 
-lint: ## Type-check and lint with basedpyright
-	$(LINT) $(PY_DIRS)
+format-fix: ## Format Python files with ruff
+	$(RUFF) format
+
+lint-check: ## Lint with ruff, incl. import order (without modifying files)
+	$(RUFF) check
+
+lint-fix: ## Fix lint errors, incl. import order, with ruff; then reformat
+	$(RUFF) check --fix
+	$(RUFF) format
+
+type-check: ## Type-check with ty
+	$(TY) check
+
+.PHONY: license-check compile
 
 license-check: ## Check SPDX copyright and license information with reuse
 	$(LICENSE_CHECK)
 
-compile: ## Compile Python files to catch syntax errors
-	$(COMPILE) $(PY_DIRS)
+compile: ## Compile all Python files to catch syntax errors (skip hidden directories)
+	$(COMPILE) -x '/\.' .
 
 # Test targets ----------------------------------------------------------------
 
@@ -107,7 +112,7 @@ test testq testv testvv:
 	$(PYTEST) $(PYTEST_FLAGS) $(TESTS)
 
 bench: ## Run the benchmarks (e.g., PYTEST_FLAGS=--benchmark-autosave)
-	$(PYTEST) $(PYTEST_FLAGS) $(BENCH_DIR)
+	$(PYTEST) $(PYTEST_FLAGS) $(BENCHMARKS_DIR)
 
 # Documentation targets -------------------------------------------------------
 
@@ -160,11 +165,21 @@ release-body: ## Print the current version's release notes for the GitHub releas
 
 # Cleaning targets ------------------------------------------------------------
 
-.PHONY: clean distclean
+.PHONY: clean distclean dry-clean dry-distclean
+
+# set the command that removes files; the dry-run targets print them instead
+REMOVE = $(RM)
 
 clean: ## Remove build output and Python caches
-	$(RM) $(CLEAN_FILES)
-	find $(PY_DIRS) -type d -name __pycache__ -prune -exec rm -rf {} +
+	$(REMOVE) $(wildcard $(CLEAN_FILES))
+	find . \( -path './.*' -prune \) -o \( -type d -name __pycache__ -prune -exec $(REMOVE) {} + \)
 
 distclean: clean ## Remove everything clean does, plus the virtual environment
-	$(RM) $(DISTCLEAN_FILES)
+	$(REMOVE) $(wildcard $(DISTCLEAN_FILES))
+
+dry-clean:     ## Print what clean would remove
+dry-distclean: ## Print what distclean would remove
+
+# print the files one per line and drop the empty line of a 'printf' without files
+dry-clean dry-distclean:
+	@$(MAKE) -s $(@:dry-%=%) REMOVE="printf '%s\n'" | $(SED) '/^$$/d'

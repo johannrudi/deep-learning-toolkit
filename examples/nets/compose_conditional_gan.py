@@ -22,7 +22,7 @@ The example shows three things:
 
 Run it as a script:
 
-    uv run python examples/nets/compose_conditional_gan.py
+    uv run --no-sync python examples/nets/compose_conditional_gan.py
 """
 
 import logging

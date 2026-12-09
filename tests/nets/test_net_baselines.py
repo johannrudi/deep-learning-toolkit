@@ -24,7 +24,7 @@ reduction order of batch norm in train mode, and with it the last digits of the
 output, varies with the thread count and the CPU. Run this file as a script to
 regenerate the constants:
 
-    uv run python tests/nets/test_net_baselines.py
+    uv run --no-sync python tests/nets/test_net_baselines.py
 """
 
 from collections.abc import Callable
@@ -304,9 +304,9 @@ def test_forward_output_matches_the_frozen_baseline(name: str, train: bool) -> N
     assert y.shape == expected.shape, f"{key}: {y.shape=} != {expected.shape=}"
     # convert the scale-relative tolerance into the absolute one allclose takes
     scale = max(expected.abs().max().item(), torch.finfo(torch.float32).tiny)
-    assert torch.allclose(
-        y, expected, atol=SCALE_RTOL * scale, rtol=ELEMENT_RTOL
-    ), f"{key}: {y.tolist()} != {expected.tolist()}"
+    assert torch.allclose(y, expected, atol=SCALE_RTOL * scale, rtol=ELEMENT_RTOL), (
+        f"{key}: {y.tolist()} != {expected.tolist()}"
+    )
 
 
 def test_every_builder_has_baseline_constants() -> None:

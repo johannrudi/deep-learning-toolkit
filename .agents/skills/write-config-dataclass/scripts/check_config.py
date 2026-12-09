@@ -8,12 +8,12 @@
 
 Run with one argument to read a constructor before writing its config:
 
-    uv run .agents/skills/write-config-dataclass/scripts/check_config.py \
+    uv run --no-sync .agents/skills/write-config-dataclass/scripts/check_config.py \
         torch.utils.data.DataLoader
 
 Run with two arguments to check an existing config against its target:
 
-    uv run .agents/skills/write-config-dataclass/scripts/check_config.py \
+    uv run --no-sync .agents/skills/write-config-dataclass/scripts/check_config.py \
         torch.utils.data.DataLoader dlk.data.loader.DataLoaderConfig
 
 Exits non-zero when any check fails.

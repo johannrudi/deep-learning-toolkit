@@ -25,7 +25,7 @@ Nothing checks the result at the time it is written. The plan's `Base-Commit` le
 - **Code to be extended**: build a file-by-file inventory with `file:line` touch points. Look specifically for: shared utilities vs duplicated scaffolds (duplication means changes must be mirrored), Protocols or signatures that mirror other functions (lockstep invariants), and *gaps*: missing inverse operations (e.g. save without load), missing tests, unused hooks. Gaps become plan items.
 - **With a user-provided consuming application** (e.g. `../neural_nets/mops_gan/`): find every call site into the toolkit and the arguments passed. This defines the migration contract: the plan must show what "small and obvious changes" look like on the caller's side.
 - **External research** when a technology choice exists: prefer the option upstream actively maintains; capture the conclusion and why in the plan's Context (one short paragraph, not a survey).
-- **Repo conventions**: docs frontmatter (`Title/Author/Co-Authored-By/Date/Base-Commit`), test style in `tests/`, the quality gate (`make format`, `make lint`, `make test`, and `make test TESTS="<files>"` for specific tests), dependency version ranges in `pyproject.toml`, and `uv run` only for commands without a `make` target (e.g. the smoke run).
+- **Repo conventions**: docs frontmatter (`Title/Author/Co-Authored-By/Date/Base-Commit`), test style in `tests/`, the quality gate (`make lint-fix`, `make check`, `make test`, and `make test TESTS="<files>"` for specific tests), dependency version ranges in `pyproject.toml`, and `uv run --no-sync` only for commands without a `make` target (e.g. the smoke run).
 
 ## 2. Decide
 

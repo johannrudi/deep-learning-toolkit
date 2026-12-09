@@ -131,6 +131,12 @@ Run it yourself:
 uv run python examples/nets/compose_conditional_gan.py
 ```
 
+or if you configured a custom environment, do not sync packages
+
+```sh
+uv run --no-sync python examples/nets/compose_conditional_gan.py
+```
+
 ### Step 6: Checkpoint and reload it
 
 `ComposedNet` adds no parameters of its own, so its `state_dict` keys are exactly `nodes.<node name>.<the network's own keys>`, and `dlk.opt.utils.checkpoint_load` needs no special case:

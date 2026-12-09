@@ -40,7 +40,7 @@ The steps below check that chain from the cheapest read of PyTorch's own state d
 Before touching the environment, ask PyTorch what it already thinks it should do. Run this from the project's synced environment:
 
 ```sh
-uv run python3 -c "
+uv run --no-sync python3 -c "
 import os, torch
 print('torch intraop threads:', torch.get_num_threads())
 print('torch interop threads:', torch.get_num_interop_threads())
@@ -95,7 +95,7 @@ If an interactive shell and the actual training invocation see different values 
 PyTorch's default intra-op thread count is derived from the CPU affinity mask visible to the process (`sched_getaffinity` on Linux), not from the total core count of the box. A process confined to one core by a container, a cluster allocation, or a `numactl`/`taskset` wrapper further up the launch chain will default to one thread even on a 96-core machine:
 
 ```sh
-uv run python3 -c "
+uv run --no-sync python3 -c "
 import os
 print('os.cpu_count():      ', os.cpu_count())
 print('affinity-aware cores:', len(os.sched_getaffinity(0)))
@@ -137,7 +137,7 @@ If Steps 1 through 5 show correct affinity and a correct `OMP_NUM_THREADS`, but 
 ### Step 6: Force MKL to honor the requested thread count
 
 ```sh
-MKL_DYNAMIC=FALSE OMP_NUM_THREADS=<N> uv run python3 run.py <args>
+MKL_DYNAMIC=FALSE OMP_NUM_THREADS=<N> uv run --no-sync python3 run.py <args>
 ```
 
 Watch per-core utilization (`htop`, pressing `t` for the tree view or looking at the per-core meters directly) while this runs. If cores light up that did not before, `MKL_DYNAMIC` was overriding the requested thread count; the number of cores that light up should match `<N>` exactly, since `MKL_DYNAMIC=FALSE` removes MKL's discretion entirely. A run that used one core at `OMP_NUM_THREADS=48` and correctly used all forty-eight once `MKL_DYNAMIC=FALSE` was added confirms this mechanism.
@@ -181,7 +181,7 @@ The free-memory line is worth reading too. A large imbalance, here 205 GB free o
 With the topology from Step 7 in hand, bind both CPU execution and memory allocation to a single node's physical cores:
 
 ```sh
-numactl --physcpubind=0-23 --membind=0 env OMP_NUM_THREADS=24 uv run python3 run.py <args>
+numactl --physcpubind=0-23 --membind=0 env OMP_NUM_THREADS=24 uv run --no-sync python3 run.py <args>
 ```
 
 - `--physcpubind` takes the physical-core range read from `numactl --hardware`, deliberately excluding the hyperthread siblings from Step 7's caveat.
@@ -220,7 +220,7 @@ This section is optional for anyone who has ruled out affinity, cgroup, and `MKL
 ```sh
 for n in 2 4 8 16 24 32 48; do
   echo "OMP_NUM_THREADS=$n"
-  /usr/bin/time -f '%e s' env OMP_NUM_THREADS=$n uv run python3 run.py <args>
+  /usr/bin/time -f '%e s' env OMP_NUM_THREADS=$n uv run --no-sync python3 run.py <args>
 done
 ```
 

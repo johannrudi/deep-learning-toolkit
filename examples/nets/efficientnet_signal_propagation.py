@@ -27,7 +27,7 @@ See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 4.
 Run it as a script; the figures go to the output directory (default: the
 current directory):
 
-    uv run python examples/nets/efficientnet_signal_propagation.py [output_dir]
+    uv run --no-sync python examples/nets/efficientnet_signal_propagation.py [output_dir]
 
 [Brock et al., 2021a]: https://arxiv.org/abs/2101.08692
 """

@@ -13,9 +13,9 @@ SPDX-License-Identifier: Apache-2.0
 <!-- NOTE: shields.io badges work *only* with public repos -->
 [![CI](https://img.shields.io/github/actions/workflow/status/johannrudi/deep-learning-toolkit/ci.yml?style=for-the-badge&label=CI)](https://github.com/johannrudi/deep-learning-toolkit/actions/workflows/ci.yml)
 
-Reusable [PyTorch](https://pytorch.org/) building blocks for artificial intelligence & scientific machine learning: networks, losses, training loops, and utilities.
+Reusable [PyTorch] building blocks for artificial intelligence & scientific machine learning: networks, losses, training loops, and utilities.
 
-The *Deep Learning Toolkit* is a Python library of reusable [PyTorch](https://pytorch.org/) components for artificial intelligence and scientific machine learning. It is designed to be composed into research codes (not a standalone application) and accelerate development of such codes.
+The *Deep Learning Toolkit* is a Python library of reusable [PyTorch] components for artificial intelligence and scientific machine learning. It is designed to be composed into research codes (not a standalone application) and accelerate development of such codes.
 
 The package provides:
 
@@ -124,7 +124,7 @@ Training functions return a detailed logging dictionary (`TrainLog`, built by `s
 
 ### Set up a development environment
 
-Obtain a clone of the [git repository](https://github.com/johannrudi/deep-learning-toolkit/). This project is managed with [uv](https://docs.astral.sh/uv/). The development dependencies are declared as a *dependency group*, so they are installed by `uv` instead of `pip`:
+Obtain a clone of the [Deep Learning Toolkit git repository]. This project is managed with [uv]. The development dependencies are declared as a *dependency group*, so they are installed by `uv` instead of `pip`:
 
 ```sh
 uv sync
@@ -140,7 +140,7 @@ By default, `torch` resolves from PyPI, which serves CUDA-enabled wheels on Linu
 uv sync --group cpu
 ```
 
-The available groups are `cpu`, `cu126`, `cu128`, `cu130`, `cu132`, and `xpu` (Intel GPUs). Each points `torch` at the matching [PyTorch index](https://pytorch.org/get-started/locally/), and the default `dev` group is still installed alongside it.
+The available groups are `cpu`, `cu126`, `cu128`, `cu130`, `cu132`, and `xpu` (Intel GPUs). Each points `torch` at the matching [PyTorch index], and the default `dev` group is still installed alongside it.
 
 The groups are declared as mutually exclusive, so enable at most one; combining them, including via `uv sync --all-groups`, is rejected. Dependency groups are not published in the package metadata, so `pip install deep-learning-toolkit` is unaffected by this configuration.
 
@@ -154,19 +154,17 @@ Continuous integration runs with `UV_LOCKED=1`, so a stale `uv.lock` fails the b
 
 ### Commands for development
 
-All make targets run their tools through `uv run`:
+All make targets run their tools through `uv run --no-sync`:
 
-- `make format`: run `isort` and `black` on `src/dlk/`, `tests/`, and `examples/`
-- `make format-check`: check `isort` and `black` formatting without modifying files
-- `make lint`: run `basedpyright` on `src/dlk/`, `tests/`, and `examples/`
-- `make compile`: run `python -m compileall -q` on `src/dlk/`, `tests/`, and `examples/`
+- `make check`: run all code checks without modifying files; it runs three targets (`format-check`, `lint-check`, `type-check`)
+- `make format-fix` and `make lint-fix`: format code and fix lint errors (where possible), respectively
 - `make license-check`: run `reuse lint` to check the SPDX copyright and license headers of all files
 - `make test`: run `pytest`
 - `make testq`: run `pytest --quiet`
 - `make testv`: run `pytest --verbose`
 - `make testvv`: run `pytest --verbose --capture=no`
 
-Select tests with `TESTS="<files or node ids>"` and pass extra `pytest` options with `PYTEST_FLAGS`, for example `make test TESTS=tests/test_mode.py PYTEST_FLAGS=-x`. The test targets do not run `compile`; run `make compile` on its own to check `examples/`, which the tests do not import.
+Select tests with `TESTS="<files or node ids>"` and pass extra `pytest` options with `PYTEST_FLAGS`, for example `make test TESTS=tests/test_mode.py PYTEST_FLAGS=-x`.
 
 ### Building a distribution
 
@@ -184,12 +182,21 @@ Every released version is listed in [`CHANGELOG.md`](CHANGELOG.md), each entry s
 
 ## Citing
 
-Citation metadata is provided in [`CITATION.cff`](CITATION.cff), which GitHub renders under "Cite this repository". Releases are archived on [Zenodo](https://zenodo.org/), which mints a DOI for each version.
+Citation metadata is provided in [`CITATION.cff`](CITATION.cff), which GitHub renders under "Cite this repository". Releases are archived on [Zenodo], which mints a DOI for each version.
 
 ---
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE). Images are licensed under CC-BY-4.0, and example notebooks adapted from other projects keep the license of their source, as stated in each notebook. The license texts are in [`LICENSES/`](LICENSES/).
+Licensed under the [Apache License 2.0](LICENSE). Images are licensed under CC-BY-4.0. Examples adapted from other projects keep the license of their source. The license texts are in [`LICENSES/`](LICENSES/).
 
-Every file carries its copyright and license as an SPDX header following the [REUSE specification](https://reuse.software/spec/).
+Every file carries its copyright and license as an SPDX header following the [REUSE specification].
+
+<!-- REFERENCES -->
+
+[Deep Learning Toolkit git repository]: https://github.com/johannrudi/deep-learning-toolkit/
+[PyTorch]: https://pytorch.org/
+[PyTorch index]: https://pytorch.org/get-started/locally/
+[REUSE specification]: https://reuse.software/spec/
+[uv]: https://docs.astral.sh/uv/
+[Zenodo]: https://zenodo.org/

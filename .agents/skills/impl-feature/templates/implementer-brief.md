@@ -33,8 +33,8 @@ You implement steps <N-M> of the plan `<plan-path>`, in order, exactly as writte
 ## Commands
 
 - `make test TESTS="<files>"`
-- `make format`
-- `make lint`
+- `make lint-fix`
+- `make check`
 
 Run them after the last step, and after any step whose tests another step depends on. Follow the code and comment rules in `AGENTS.md`.
 

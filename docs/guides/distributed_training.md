@@ -120,7 +120,7 @@ Leaving the `with` block synchronizes the ranks and destroys the process group, 
 torchrun is PyTorch's maintained launcher; it spawns the processes and sets the environment variables that Step 1 reads. On a single node with four GPUs (or four CPU processes when no GPU is present):
 
 ```sh
-uv run torchrun --standalone --nproc-per-node=4 run.py
+uv run --no-sync torchrun --standalone --nproc-per-node=4 run.py
 ```
 
 Every rank logs its own lines, so expect each message multiplied by the world size. The identical loss values across ranks are the reduction from the note above at work:

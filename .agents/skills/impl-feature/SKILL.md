@@ -86,7 +86,7 @@ Steps that run the quality gate, measure, or write the usage doc and the addendu
 
 ## 4. Finish
 
-- Confirm the full quality gate is green on the last commit: `make format-check`, `make compile`, `make lint`, `make test`.
+- Confirm the full quality gate is green on the last commit: `make check`, `make license-check`, `make test`.
 - Write the total row of `index.md`.
 - Report to the user: commits by bundle, the bundling, tokens and wall-time (per bundle and total), deviations, dropped findings, pending manual checks, and out-of-repo follow-ups.
 

@@ -33,7 +33,7 @@ See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 4.
 Run it as a script; the figures go to the output directory (default: the
 current directory), and `--quick` runs a smaller, faster version:
 
-    uv run python examples/nets/efficientnet_empirical_lipschitz.py [output_dir] [--quick]
+    uv run --no-sync python examples/nets/efficientnet_empirical_lipschitz.py [output_dir] [--quick]
 """
 
 import argparse

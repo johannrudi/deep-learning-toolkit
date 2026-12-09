@@ -1194,7 +1194,7 @@ def test_preset_output_depends_on_input_amplitude(
 def _print_state_dict_summaries() -> None:
     """Regenerate :data:`STATE_DICT_SUMMARIES` and print it as a dict literal.
 
-    Run ``uv run python tests/nets/test_efficientnet1d.py``.
+    Run ``uv run --no-sync python tests/nets/test_efficientnet1d.py``.
     """
     print("STATE_DICT_SUMMARIES: dict[str, list[str]] = {")
     for net_cls in (EfficientNetV1BB0, EfficientNetV2BB0):

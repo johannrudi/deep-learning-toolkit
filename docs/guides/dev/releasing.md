@@ -36,17 +36,17 @@ The step that surprises people is the trigger. Pushing a tag publishes nothing. 
 
 ### Step 1: Run the checks that CI will run
 
-Format first: CI runs `format-check`, which fails on any diff it finds. Then run the three read-only checks in one invocation.
+Fix and format first: CI runs `check`, which fails on any formatting diff or lint error it finds. Then run the read-only checks and the tests in one invocation.
 
 ```sh
-make format
-make format-check lint test
+make lint-fix
+make check license-check testq
 ```
 
-The test target compiles the package first, so a syntax error surfaces before pytest starts. Expect a clean formatting report, a silent `basedpyright` pass, and a pytest summary with no failures:
+`check` runs `format-check`, `lint-check`, and `type-check` with `ruff` and `ty`. Expect clean reports from `ruff` and `ty`, a compliant `reuse lint` report, and a pytest summary with no failures:
 
 ```text
-================ <N> passed, <W> warnings in <T>s ================
+<N> passed, <W> warnings in <T>s
 ```
 
 !!! info "pytest warnings"
@@ -281,7 +281,7 @@ Successfully built dist/deep_learning_toolkit-<version>-py3-none-any.whl
 The target runs `uv build --no-sources`; `--no-sources` disables `tool.uv.sources` resolution so the build matches what other frontends see; the [uv packaging guide] covers the build and publish commands in full. Inspect the wheel when metadata is what you changed:
 
 ```sh
-uv run python -m zipfile --list dist/*.whl
+uv run --no-sync python -m zipfile --list dist/*.whl
 ```
 
 The wheel should contain the `dlk` tree, a `dist-info/METADATA` whose `License-Expression` matches `project.license`, and the license text at `dist-info/licenses/LICENSE`. It should not contain `tests/`, which the single-module layout excludes structurally.

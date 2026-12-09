@@ -25,7 +25,7 @@ The example shows:
 
 Run it as a script:
 
-    uv run python examples/nets/compose_replica_latents.py
+    uv run --no-sync python examples/nets/compose_replica_latents.py
 """
 
 import logging

@@ -40,7 +40,7 @@ Everything below applies to both. Wherever it says parameter of the target, read
 ## 2. Read the target's signature first
 
 ```sh
-uv run .agents/skills/write-config-dataclass/scripts/check_config.py torch.utils.data.DataLoader
+uv run --no-sync .agents/skills/write-config-dataclass/scripts/check_config.py torch.utils.data.DataLoader
 ```
 
 This prints every parameter with its annotation and its torch default, which is the list to choose from.
@@ -140,14 +140,14 @@ Do not add a test that constructs the real target to prove the kwargs are accept
 ## 11. Check the result
 
 ```sh
-uv run .agents/skills/write-config-dataclass/scripts/check_config.py torch.utils.data.DataLoader dlk.data.loader.DataLoaderConfig
+uv run --no-sync .agents/skills/write-config-dataclass/scripts/check_config.py torch.utils.data.DataLoader dlk.data.loader.DataLoaderConfig
 ```
 
 It prints the target's parameters, then the config's fields with their kind, then its findings. It fails when a stored field is not a parameter of the target, when a constructor-only input lacks the `param_` prefix or pairs with no stored field, when a field set from a `param_*` input forgot `init=False`, and when an `init=False` field has no input to set it.
 
 Its `INFO` lines are choices to confirm, not errors: the target parameters left uncovered, and the fields whose default departs from torch's. Every one of those should be deliberate.
 
-Then run `make format`, `make lint`, and `make test`.
+Then run `make lint-fix`, `make check`, and `make test`.
 
 ## Pitfalls
 

@@ -31,7 +31,7 @@ Every file states its copyright holder and license in an SPDX header, following 
 ## Add a file
 
 ```sh
-uv run reuse annotate -c "Johann Rudi <jrudi@vt.edu>" -y 2024-present -l Apache-2.0 <files>
+uv run --no-sync reuse annotate -c "Johann Rudi <jrudi@vt.edu>" -y 2024-present -l Apache-2.0 <files>
 ```
 
 Keep the year `2024-present` on every file. Exceptions:
@@ -44,7 +44,7 @@ Keep the year `2024-present` on every file. Exceptions:
 
 ```sh
 make license-check
-uv run reuse lint --lines  # one problem per line
+uv run --no-sync reuse lint --lines  # one problem per line
 ```
 
 ## Contributors
@@ -56,7 +56,7 @@ Add a contributor's `SPDX-FileCopyrightText` line only for a substantial contrib
 `reuse annotate` adds tag lines and never removes them, so edit the existing line by hand. A new identifier needs its text in `LICENSES/`:
 
 ```sh
-uv run reuse download <identifier>
+uv run --no-sync reuse download <identifier>
 ```
 
 Remove a text from `LICENSES/` once no file uses it. A new holder also goes into `REUSE.toml` and `SPDX_COPYRIGHT` in `.agents/skills/write-release-notes/scripts/`.
