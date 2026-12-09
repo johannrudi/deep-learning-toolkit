@@ -64,8 +64,8 @@ from collections.abc import Callable
 from typing import cast
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 from dlk.nets.spectral_norm import get_spectral_norm
 from dlk.nets.utils import WEIGHTED_LAYER_COMPATIBLE_TYPES

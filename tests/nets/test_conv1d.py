@@ -8,7 +8,7 @@ from typing import Any, cast
 
 import pytest
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.nn.utils import parametrize
 from torch.nn.utils.parametrizations import spectral_norm
 

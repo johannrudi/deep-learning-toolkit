@@ -8,7 +8,6 @@ import inspect
 from collections.abc import Callable
 from typing import Annotated, Literal
 
-import torch.nn as nn
 import typer
 from rich.console import Console
 from rich.progress import (
@@ -20,6 +19,7 @@ from rich.progress import (
 )
 from rich.table import Table
 from rich.tree import Tree
+from torch import nn
 
 from dlk.nets import efficientnet1d
 from dlk.nets.efficientnet1d import (

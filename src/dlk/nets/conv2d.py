@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from dlk.nets.utils import (
     Activation,
@@ -120,12 +120,12 @@ class ConvNet(nn.Module):
         Returns:
             Output tensor after convolutional, dense, and optional output layers.
         """
-        assert (
-            x.ndim == 4
-        ), f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.input_channels
-        ), f"input has {x.size(1)} channels but expected {self.input_channels}."
+        assert x.ndim == 4, (
+            f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
+        )
+        assert x.size(1) == self.input_channels, (
+            f"input has {x.size(1)} channels but expected {self.input_channels}."
+        )
         h = x
         # apply hidden convolutional layers
         for layer in self.hidden_conv_layers:
@@ -224,9 +224,9 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
         self.output_activation = output_activation
         self.dropout = nn.Dropout(float(use_dropout)) if use_dropout else None
         # create hidden convolutional layers before upsampling
-        assert len(pre_up_layers_channels) == len(
-            pre_up_layers_kernels
-        ), "pre_up_layers_channels and pre_up_layers_kernels must match."
+        assert len(pre_up_layers_channels) == len(pre_up_layers_kernels), (
+            "pre_up_layers_channels and pre_up_layers_kernels must match."
+        )
         in_channels = input_channels
         self.pre_up_layers = nn.ModuleList()
         for channels, kernel_size in zip(pre_up_layers_channels, pre_up_layers_kernels):
@@ -247,9 +247,9 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
             **pre_up_layers_kwargs,
         )
         # create hidden convolutional layers after upsampling
-        assert len(post_up_layers_channels) == len(
-            post_up_layers_kernels
-        ), "post_up_layers_channels and post_up_layers_kernels must match."
+        assert len(post_up_layers_channels) == len(post_up_layers_kernels), (
+            "post_up_layers_channels and post_up_layers_kernels must match."
+        )
         in_channels = input_channels
         self.post_up_layers = nn.ModuleList()
         for channels, kernel_size in zip(
@@ -275,12 +275,12 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
         Returns:
             Upsampled tensor with optional post-upsampling refinement.
         """
-        assert (
-            x.ndim == 4
-        ), f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.input_channels
-        ), f"input has {x.size(1)} channels but expected {self.input_channels}."
+        assert x.ndim == 4, (
+            f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
+        )
+        assert x.size(1) == self.input_channels, (
+            f"input has {x.size(1)} channels but expected {self.input_channels}."
+        )
         h = x
         # apply hidden convolutional layers before upsampling
         for layer in self.pre_up_layers:
@@ -370,9 +370,9 @@ class ConvUpsampleNet_Interpolate(nn.Module):
         self.output_activation = output_activation
         self.dropout = nn.Dropout(float(use_dropout)) if use_dropout else None
         # create hidden convolutional layers
-        assert len(conv_layers_channels) == len(
-            conv_layers_kernels
-        ), "conv_layers_channels and conv_layers_kernels must match."
+        assert len(conv_layers_channels) == len(conv_layers_kernels), (
+            "conv_layers_channels and conv_layers_kernels must match."
+        )
         in_channels = input_channels
         self.conv_layers = nn.ModuleList()
         for channels, kernel_size in zip(conv_layers_channels, conv_layers_kernels):
@@ -396,12 +396,12 @@ class ConvUpsampleNet_Interpolate(nn.Module):
         Returns:
             Upsampled tensor after interpolation and convolution stages.
         """
-        assert (
-            x.ndim == 4
-        ), f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.input_channels
-        ), f"input has {x.size(1)} channels but expected {self.input_channels}."
+        assert x.ndim == 4, (
+            f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
+        )
+        assert x.size(1) == self.input_channels, (
+            f"input has {x.size(1)} channels but expected {self.input_channels}."
+        )
         h = x
         # apply hidden convolutional layers
         for i, layer in enumerate(self.conv_layers):
@@ -489,12 +489,12 @@ class Downsample(nn.Module):
         Returns:
             Downsampled tensor.
         """
-        assert (
-            x.ndim == 4
-        ), f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.input_channels
-        ), f"input has {x.size(1)} channels but expected {self.input_channels}."
+        assert x.ndim == 4, (
+            f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
+        )
+        assert x.size(1) == self.input_channels, (
+            f"input has {x.size(1)} channels but expected {self.input_channels}."
+        )
         h = self.layer(x)
         if self.activation is not None:
             h = self.activation(h)
@@ -562,12 +562,12 @@ class Upsample(nn.Module):
         Returns:
             Upsampled tensor.
         """
-        assert (
-            x.ndim == 4
-        ), f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.input_channels
-        ), f"input has {x.size(1)} channels but expected {self.input_channels}."
+        assert x.ndim == 4, (
+            f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
+        )
+        assert x.size(1) == self.input_channels, (
+            f"input has {x.size(1)} channels but expected {self.input_channels}."
+        )
         h = nn.functional.interpolate(
             x, scale_factor=self.scale_factor, mode=self.interp_mode
         )
@@ -641,12 +641,12 @@ class LevelBlock(nn.Module):
         Returns:
             Output tensor after residual addition and optional post-processing.
         """
-        assert (
-            x.ndim == 4
-        ), f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.input_channels
-        ), f"input has {x.size(1)} channels but expected {self.input_channels}."
+        assert x.ndim == 4, (
+            f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
+        )
+        assert x.size(1) == self.input_channels, (
+            f"input has {x.size(1)} channels but expected {self.input_channels}."
+        )
         h = self.layer(x) + self.residual_layer(x)
         if self.normalization is not None:
             h = self.normalization(h)
@@ -750,12 +750,12 @@ class ResBlock(nn.Module):
         Returns:
             Output tensor with residual connection applied.
         """
-        assert (
-            x.ndim == 4
-        ), f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.input_channels
-        ), f"input has {x.size(1)} channels but expected {self.input_channels}."
+        assert x.ndim == 4, (
+            f"expected a 4D tensor [N, C, H, W], got shape {tuple(x.shape)}"
+        )
+        assert x.size(1) == self.input_channels, (
+            f"input has {x.size(1)} channels but expected {self.input_channels}."
+        )
         h = self.in_layers(x)
         h = self.out_layers(h)
         return self.skip_connection(x) + h

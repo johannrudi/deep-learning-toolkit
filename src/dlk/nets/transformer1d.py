@@ -8,7 +8,7 @@ import math
 from collections.abc import Sequence
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 # --------------------------------------
 # Embeddings
@@ -39,9 +39,9 @@ class PatchEmbedding1D(nn.Module):
             Tensor with shape `(batch_size, num_patches, embedding_size)`.
         """
         assert x.ndim == 2, f"expected a 2D input tensor, got shape {tuple(x.shape)}"
-        assert (
-            x.size(-1) % self.patch_size == 0
-        ), f"expected input length divisible by patch_size, got {x.size(-1)=}, {self.patch_size=}"
+        assert x.size(-1) % self.patch_size == 0, (
+            f"expected input length divisible by patch_size, got {x.size(-1)=}, {self.patch_size=}"
+        )
 
         batch_size = x.size(0)
         # reshape flat sequences into non-overlapping patches
@@ -75,9 +75,9 @@ class ChannelWisePatchEmbedding1D(nn.Module):
         self.n_channels = n_channels
         self.combine_channels = combine_channels
 
-        assert (
-            embedding_size % n_channels == 0
-        ), f"embedding size is not divisible by the number of channels: {embedding_size=}, {n_channels=}"
+        assert embedding_size % n_channels == 0, (
+            f"embedding size is not divisible by the number of channels: {embedding_size=}, {n_channels=}"
+        )
 
         self.channel_projections = nn.ModuleList(
             [
@@ -99,12 +99,12 @@ class ChannelWisePatchEmbedding1D(nn.Module):
             Tensor with shape `(batch_size, num_patches, embedding_size)`.
         """
         assert x.ndim == 3, f"expected a 3D input tensor, got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.n_channels
-        ), f"expected {self.n_channels} channels, got {x.size(1)}"
-        assert (
-            x.size(-1) % self.patch_size == 0
-        ), f"expected input length divisible by patch_size, got {x.size(-1)=}, {self.patch_size=}"
+        assert x.size(1) == self.n_channels, (
+            f"expected {self.n_channels} channels, got {x.size(1)}"
+        )
+        assert x.size(-1) % self.patch_size == 0, (
+            f"expected input length divisible by patch_size, got {x.size(-1)=}, {self.patch_size=}"
+        )
 
         batch_size = x.size(0)
         channel_embeddings = []
@@ -144,17 +144,17 @@ class MultiHeadAttention(nn.Module):
 
     def __init__(self, embedding_size: int, n_heads: int, dropout: float = 0.1) -> None:
         super().__init__()
-        assert (
-            embedding_size > 0
-        ), f"expected positive embedding size, got {embedding_size=}"
+        assert embedding_size > 0, (
+            f"expected positive embedding size, got {embedding_size=}"
+        )
         assert n_heads > 0, f"expected a positive number of heads, got {n_heads=}"
         self.embedding_size = embedding_size
         self.head_size = embedding_size // n_heads
         self.n_heads = n_heads
 
-        assert (
-            embedding_size % n_heads == 0
-        ), f"embedding size is not divisible by the number of heads: {embedding_size=}, {n_heads=}"
+        assert embedding_size % n_heads == 0, (
+            f"embedding size is not divisible by the number of heads: {embedding_size=}, {n_heads=}"
+        )
 
         self.qkv = nn.Linear(embedding_size, embedding_size * 3)
         self.projection = nn.Linear(embedding_size, embedding_size)
@@ -170,9 +170,9 @@ class MultiHeadAttention(nn.Module):
             Tensor with shape `(batch_size, seq_len, embedding_size)`.
         """
         assert x.ndim == 3, f"expected a 3D input tensor, got shape {tuple(x.shape)}"
-        assert (
-            x.size(-1) == self.embedding_size
-        ), f"expected embedding size {self.embedding_size}, got {x.size(-1)}"
+        assert x.size(-1) == self.embedding_size, (
+            f"expected embedding size {self.embedding_size}, got {x.size(-1)}"
+        )
 
         batch_size, seq_len, embedding_size = x.shape
 
@@ -212,12 +212,12 @@ class ChannelWiseMultiHeadAttention(nn.Module):
         dropout: float = 0.1,
     ) -> None:
         super().__init__()
-        assert (
-            embedding_size > 0
-        ), f"expected positive embedding size, got {embedding_size=}"
-        assert (
-            n_heads_per_channel > 0
-        ), f"expected a positive number of heads, got {n_heads_per_channel=}"
+        assert embedding_size > 0, (
+            f"expected positive embedding size, got {embedding_size=}"
+        )
+        assert n_heads_per_channel > 0, (
+            f"expected a positive number of heads, got {n_heads_per_channel=}"
+        )
         assert n_channels > 0, f"expected a positive channel count, got {n_channels=}"
 
         self.embedding_size = embedding_size
@@ -226,12 +226,12 @@ class ChannelWiseMultiHeadAttention(nn.Module):
         self.head_size_per_channel = self.channel_embed_size // n_heads_per_channel
         self.n_channels = n_channels
 
-        assert (
-            embedding_size % n_channels == 0
-        ), f"embedding size is not divisible by the number of channels: {embedding_size=}, {n_channels=}"
-        assert (
-            self.channel_embed_size % n_heads_per_channel == 0
-        ), f"embedding size is not divisible by the number of heads: {self.channel_embed_size=}, {n_heads_per_channel=}"
+        assert embedding_size % n_channels == 0, (
+            f"embedding size is not divisible by the number of channels: {embedding_size=}, {n_channels=}"
+        )
+        assert self.channel_embed_size % n_heads_per_channel == 0, (
+            f"embedding size is not divisible by the number of heads: {self.channel_embed_size=}, {n_heads_per_channel=}"
+        )
 
         self.channel_qkv = nn.ModuleList(
             [
@@ -258,9 +258,9 @@ class ChannelWiseMultiHeadAttention(nn.Module):
             Tensor with shape `(batch_size, seq_len, embedding_size)`.
         """
         assert x.ndim == 3, f"expected a 3D input tensor, got shape {tuple(x.shape)}"
-        assert (
-            x.size(-1) == self.embedding_size
-        ), f"expected embedding size {self.embedding_size}, got {x.size(-1)}"
+        assert x.size(-1) == self.embedding_size, (
+            f"expected embedding size {self.embedding_size}, got {x.size(-1)}"
+        )
 
         batch_size, seq_len, _ = x.shape
         channel_outputs = []
@@ -443,9 +443,9 @@ class TransformerNet(nn.Module):
     ) -> None:
         super().__init__()
         assert patch_size > 0, f"expected a positive patch size, got {patch_size=}"
-        assert (
-            input_seq_size % patch_size == 0
-        ), f"expected input_seq_size divisible by patch_size, got {input_seq_size=}, {patch_size=}"
+        assert input_seq_size % patch_size == 0, (
+            f"expected input_seq_size divisible by patch_size, got {input_seq_size=}, {patch_size=}"
+        )
         assert attn_n_heads, "expected at least one transformer block"
 
         self.input_seq_size = input_seq_size
@@ -483,9 +483,9 @@ class TransformerNet(nn.Module):
             x = x.squeeze(1)
 
         assert x.ndim == 2, f"expected a 2D input tensor, got shape {tuple(x.shape)}"
-        assert (
-            x.size(-1) == self.input_seq_size
-        ), f"expected input sequence length {self.input_seq_size}, got {x.size(-1)}"
+        assert x.size(-1) == self.input_seq_size, (
+            f"expected input sequence length {self.input_seq_size}, got {x.size(-1)}"
+        )
 
         batch_size = x.shape[0]
         # convert the sequence into patch tokens
@@ -493,9 +493,9 @@ class TransformerNet(nn.Module):
         # prepend the class token used for sequence-level prediction
         cls_tokens = self.cls_token.expand(batch_size, -1, -1)
         x = torch.cat([cls_tokens, x], dim=1)
-        assert x.size(1) == self.pos_embed.size(
-            1
-        ), f"positional embedding length mismatch: {x.size(1)=}, {self.pos_embed.size(1)=}"
+        assert x.size(1) == self.pos_embed.size(1), (
+            f"positional embedding length mismatch: {x.size(1)=}, {self.pos_embed.size(1)=}"
+        )
 
         # add positional context before transformer processing
         x = x + self.pos_embed
@@ -553,17 +553,17 @@ class ChannelWiseTransformerNet(nn.Module):
         dropout: float = 0.1,
     ) -> None:
         super().__init__()
-        assert (
-            input_channels > 0
-        ), f"expected a positive channel count, got {input_channels=}"
+        assert input_channels > 0, (
+            f"expected a positive channel count, got {input_channels=}"
+        )
         assert patch_size > 0, f"expected a positive patch size, got {patch_size=}"
-        assert (
-            input_seq_size % patch_size == 0
-        ), f"expected input_seq_size divisible by patch_size, got {input_seq_size=}, {patch_size=}"
+        assert input_seq_size % patch_size == 0, (
+            f"expected input_seq_size divisible by patch_size, got {input_seq_size=}, {patch_size=}"
+        )
         assert attn_n_heads, "expected at least one transformer block"
-        assert (
-            embedding_size % input_channels == 0
-        ), f"embedding size is not divisible by the number of channels: {embedding_size=}, {input_channels=}"
+        assert embedding_size % input_channels == 0, (
+            f"embedding size is not divisible by the number of channels: {embedding_size=}, {input_channels=}"
+        )
 
         self.input_channels = input_channels
         self.input_seq_size = input_seq_size
@@ -599,12 +599,12 @@ class ChannelWiseTransformerNet(nn.Module):
             Tensor with shape `(batch_size, output_size)`.
         """
         assert x.ndim == 3, f"expected a 3D input tensor, got shape {tuple(x.shape)}"
-        assert (
-            x.size(1) == self.input_channels
-        ), f"expected {self.input_channels} channels, got {x.size(1)}"
-        assert (
-            x.size(-1) == self.input_seq_size
-        ), f"expected input sequence length {self.input_seq_size}, got {x.size(-1)}"
+        assert x.size(1) == self.input_channels, (
+            f"expected {self.input_channels} channels, got {x.size(1)}"
+        )
+        assert x.size(-1) == self.input_seq_size, (
+            f"expected input sequence length {self.input_seq_size}, got {x.size(-1)}"
+        )
 
         batch_size = x.shape[0]
         # convert each channel into patch embeddings, then concatenate
@@ -612,9 +612,9 @@ class ChannelWiseTransformerNet(nn.Module):
         # prepend the class token used for sequence-level prediction
         cls_tokens = self.cls_token.expand(batch_size, -1, -1)
         x = torch.cat([cls_tokens, x], dim=1)
-        assert x.size(1) == self.pos_embed.size(
-            1
-        ), f"positional embedding length mismatch: {x.size(1)=}, {self.pos_embed.size(1)=}"
+        assert x.size(1) == self.pos_embed.size(1), (
+            f"positional embedding length mismatch: {x.size(1)=}, {self.pos_embed.size(1)=}"
+        )
 
         # add positional context before transformer processing
         x = x + self.pos_embed

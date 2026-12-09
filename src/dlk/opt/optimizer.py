@@ -8,7 +8,7 @@ from dataclasses import InitVar, dataclass, field, fields
 from typing import Any, ClassVar
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 
 class _OptimizerConfigMixin:

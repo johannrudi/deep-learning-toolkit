@@ -4,14 +4,15 @@
 
 """Forward solvers to sample from flow matching diffusion models."""
 
-from typing import Any, Callable, Sequence, Tuple, Union
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import torch
 from flow_matching.solver import ODESolver
 from torch import nn
 
 
-def _to_tensor(x: Union[torch.Tensor, Sequence[torch.Tensor]]) -> torch.Tensor:
+def _to_tensor(x: torch.Tensor | Sequence[torch.Tensor]) -> torch.Tensor:
     """Convert a tensor or sequence of tensors to a single tensor.
 
     Args:
@@ -157,7 +158,7 @@ class Sampler:
         source_log_prob: Callable[[torch.Tensor], torch.Tensor],
         model_kwargs: dict[str, Any] | None = None,
         solver_kwargs: dict[str, Any] | None = None,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         """Estimate the log-likelihood of a target sample under the model.
 
         Solves the ODE in reverse (from t=1 to t=0) to map the target sample

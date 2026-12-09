@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from dlk.nets.transformer_experiment import (
     DataEmbedding,

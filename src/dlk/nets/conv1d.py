@@ -11,7 +11,7 @@ from functools import partial
 from typing import Any, cast
 
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.nn.utils import parametrize
 
 from dlk.nets.mlp import MLPResNet
@@ -299,12 +299,12 @@ class ConvNet(nn.Module):
         Returns:
             Flat output tensor with shape ``(batch, features)``.
         """
-        assert (
-            3 == x.dim() and x.size(1) == self.input_channels
-        ), f"expected shape (batch, {self.input_channels}, length), got {tuple(x.shape)}"
-        assert (
-            self.input_length is None or x.size(2) == self.input_length
-        ), f"expected input length {self.input_length}, got {x.size(2)}"
+        assert 3 == x.dim() and x.size(1) == self.input_channels, (
+            f"expected shape (batch, {self.input_channels}, length), got {tuple(x.shape)}"
+        )
+        assert self.input_length is None or x.size(2) == self.input_length, (
+            f"expected input length {self.input_length}, got {x.size(2)}"
+        )
         h = x
         # apply hidden convolutional layers
         for layer in self.hidden_conv_layers:
@@ -563,12 +563,12 @@ class ConvResNet(nn.Module):
         Returns:
             Output tensor from convolutional stack or residual MLP head.
         """
-        assert (
-            x.size(1) == self.input_channels
-        ), f"expected input channels {self.input_channels}, got {x.size(1)}"
-        assert (
-            self.input_length is None or x.size(2) == self.input_length
-        ), f"expected input length {self.input_length}, got {x.size(2)}"
+        assert x.size(1) == self.input_channels, (
+            f"expected input channels {self.input_channels}, got {x.size(1)}"
+        )
+        assert self.input_length is None or x.size(2) == self.input_length, (
+            f"expected input length {self.input_length}, got {x.size(2)}"
+        )
 
         # apply input layer
         h = self.input_layer(x)
@@ -1096,9 +1096,9 @@ class UniversalMultiLevelBlock(nn.Module):
 
         # concatenate inputs along channel dimension
         h = torch.cat(x, dim=channel_dim) if 1 < len(x) else x[0]
-        assert (
-            h.size(channel_dim) == self.input_channels
-        ), f"expected {self.input_channels=}, got {h.size(channel_dim)=}"
+        assert h.size(channel_dim) == self.input_channels, (
+            f"expected {self.input_channels=}, got {h.size(channel_dim)=}"
+        )
 
         # scale up
         if 1.0 < self.scale_factor:
@@ -1313,9 +1313,9 @@ class ChannelLayerNorm(nn.LayerNorm):
         Returns:
             Normalized tensor with the shape of the input.
         """
-        assert (
-            3 == x.dim() and x.size(1) == self.normalized_shape[0]
-        ), f"Expect shape (batch, {self.normalized_shape[0]}, length), got {tuple(x.shape)}"
+        assert 3 == x.dim() and x.size(1) == self.normalized_shape[0], (
+            f"Expect shape (batch, {self.normalized_shape[0]}, length), got {tuple(x.shape)}"
+        )
         return super().forward(x.transpose(1, 2)).transpose(1, 2)
 
 

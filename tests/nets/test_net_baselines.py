@@ -33,7 +33,7 @@ from typing import cast
 
 import pytest
 import torch
-import torch.nn as nn
+from torch import nn
 
 from dlk.nets.conv1d import ConvNet, ConvNeXtBlock, ConvResNet
 from dlk.nets.efficientnet1d import EfficientNetV1BB0, EfficientNetV2BB0, HeadConfig

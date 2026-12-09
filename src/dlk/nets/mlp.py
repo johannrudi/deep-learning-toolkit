@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from typing import Any, cast
 
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.nn.utils import parametrize
 from torch.nn.utils.parametrizations import spectral_norm
 
@@ -272,9 +272,9 @@ class MLPNet_MultIn(MLPNet):
             h_in = h_kwargs.get(f"h{block_idx}")
             if h_in is not None:
                 h = torch.cat((h, torch.flatten(h_in, 1)), dim=1)
-            assert (
-                h.size(1) == cast(nn.Linear, block.layer).in_features
-            ), f"{block_idx=}, {h.size(1)=}, {cast(nn.Linear, block.layer).in_features=}"
+            assert h.size(1) == cast(nn.Linear, block.layer).in_features, (
+                f"{block_idx=}, {h.size(1)=}, {cast(nn.Linear, block.layer).in_features=}"
+            )
             h = block(h)
 
         # apply output layer
@@ -628,9 +628,9 @@ class ResidualBlock(nn.Module):
         # flatten and concatenate along input dimension
         assert 0 < len(x), "expected at least one tensor"
         h = torch.cat([torch.flatten(x_, size_dim) for x_ in x], dim=size_dim)
-        assert (
-            h.size(size_dim) == self.input_size
-        ), f"expected input size {self.input_size}, got {h.size(size_dim)}"
+        assert h.size(size_dim) == self.input_size, (
+            f"expected input size {self.input_size}, got {h.size(size_dim)}"
+        )
 
         # combine batch and embedding dimensions for subsequent layers
         batch_size = h.size(0)
@@ -895,8 +895,8 @@ class MLPResNet(nn.Module):
 
         # apply [optional attention and] residual blocks
         for block_idx, block in enumerate(self.blocks):
-            block_embed_size = getattr(block, f"embedding_size", None)
-            block_input_size = getattr(block, f"input_size", None)
+            block_embed_size = getattr(block, "embedding_size", None)
+            block_input_size = getattr(block, "input_size", None)
             assert (block_embed_size is None) ^ (block_input_size is None)
 
             # get hidden input
@@ -913,10 +913,14 @@ class MLPResNet(nn.Module):
                 assert block_embed_size is None or (
                     block_embed_size == h.size(embed_dim)
                     and block_embed_size == h_in.size(embed_dim)
-                ), f"{block_idx=}, {block_embed_size=}, {h.size(input_dim)=}, {sum(h_in.size()[input_dim:])=}"
+                ), (
+                    f"{block_idx=}, {block_embed_size=}, {h.size(input_dim)=}, {sum(h_in.size()[input_dim:])=}"
+                )
                 assert block_input_size is None or block_input_size == (
                     h.size(input_dim) + sum(h_in.size()[input_dim:])
-                ), f"{block_idx=}, {block_input_size=}, {h.size(input_dim)=}, {sum(h_in.size()[input_dim:])=}"
+                ), (
+                    f"{block_idx=}, {block_input_size=}, {h.size(input_dim)=}, {sum(h_in.size()[input_dim:])=}"
+                )
                 h = block(h, h_in)
             else:
                 assert block_embed_size is None or block_embed_size == h.size(

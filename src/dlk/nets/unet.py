@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 import dlk.nets.conv1d
 import dlk.nets.conv2d
@@ -294,7 +294,7 @@ class UNetXd_2025(nn.Module):
         ch_in_all = [ch_in] + coarse_channels[:-1]  # input channels of all layers
         ch_out_all = coarse_channels  # output channels of all layers
         for ci_, co_ in zip(ch_in_all, ch_out_all):
-            print(f"###{_indent} coarse     level={l+1}, ch_in={ci_}, ch_out={co_}")
+            print(f"###{_indent} coarse     level={l + 1}, ch_in={ci_}, ch_out={co_}")
         kernel_size = coarse_level_conv_kernels
         level = _create_level_blocks(
             ch_in_all,
@@ -393,9 +393,9 @@ class UNetXd_2025(nn.Module):
         Returns:
             torch.Tensor: Output tensor with `output_channels`.
         """
-        assert (
-            x.size(1) == self.input_channels
-        ), f"expected {self.input_channels} input channels, got {x.size(1)}"
+        assert x.size(1) == self.input_channels, (
+            f"expected {self.input_channels} input channels, got {x.size(1)}"
+        )
         # input layer
         h = self.input_block(x)
         # downsample levels
@@ -850,15 +850,15 @@ class UNetXd_2021_idd(nn.Module):
             torch.Tensor: Output tensor with shape `[N, C, ...]`.
         """
         if timesteps is not None:
-            assert (
-                self.time_embed_dim is not None
-            ), "must specify timestep if and only if the model has time embedding"
+            assert self.time_embed_dim is not None, (
+                "must specify timestep if and only if the model has time embedding"
+            )
             assert x.size(0) == timesteps.size(0)
             assert timesteps.dim() == 1
             if y is not None:
-                assert (
-                    self.num_classes is not None
-                ), "must specify y if and only if the model is class-conditional"
+                assert self.num_classes is not None, (
+                    "must specify y if and only if the model is class-conditional"
+                )
                 assert y.shape == (x.shape[0],)
         # apply embedding layers
         if timesteps is not None:
@@ -1177,15 +1177,15 @@ class EncoderNetXd_2021_idd(nn.Module):
             torch.Tensor: Output tensor with shape `[N, C, ...]`.
         """
         if timesteps is not None:
-            assert (
-                self.time_embed_dim is not None
-            ), "must specify timestep if and only if the model has time embedding"
+            assert self.time_embed_dim is not None, (
+                "must specify timestep if and only if the model has time embedding"
+            )
             assert x.size(0) == timesteps.size(0)
             assert timesteps.dim() == 1
             if y is not None:
-                assert (
-                    self.num_classes is not None
-                ), "must specify y if and only if the model is class-conditional"
+                assert self.num_classes is not None, (
+                    "must specify y if and only if the model is class-conditional"
+                )
                 assert y.shape == (x.shape[0],)
         # apply embedding layers
         if timesteps is not None:
@@ -1345,15 +1345,15 @@ class DecoderNetXd_2021_idd(nn.Module):
             torch.Tensor: Output tensor with shape `[N, C, ...]`.
         """
         if timesteps is not None:
-            assert (
-                self.time_embed_dim is not None
-            ), "must specify timestep if and only if the model has time embedding"
+            assert self.time_embed_dim is not None, (
+                "must specify timestep if and only if the model has time embedding"
+            )
             assert x.size(0) == timesteps.size(0)
             assert timesteps.dim() == 1
             if y is not None:
-                assert (
-                    self.num_classes is not None
-                ), "must specify y if and only if the model is class-conditional"
+                assert self.num_classes is not None, (
+                    "must specify y if and only if the model is class-conditional"
+                )
                 assert y.shape == (x.shape[0],)
         # apply embedding layers
         if timesteps is not None:

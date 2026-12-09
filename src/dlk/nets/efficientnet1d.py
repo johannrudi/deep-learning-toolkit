@@ -31,7 +31,7 @@ from dataclasses import dataclass, replace
 from typing import Literal, Self, cast
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from dlk.nets.spectral_norm import (
     get_depthwise_spectral_norm,
@@ -768,9 +768,9 @@ class SqueezeExcitation1DLinear(nn.Module):
         Returns:
             torch.Tensor: Reweighted tensor with the same shape as `x`.
         """
-        assert (
-            x.dim() == 3
-        ), f"SqueezeExcitation1DLinear expected a 3D tensor with shape (batch_size, channels, sequence_length), got {x.dim()}"
+        assert x.dim() == 3, (
+            f"SqueezeExcitation1DLinear expected a 3D tensor with shape (batch_size, channels, sequence_length), got {x.dim()}"
+        )
         # squeeze over the sequence axis, then gate channels
         scale = x.mean(dim=2)
         scale = self.gate(self.expand(self.activation(self.reduce(scale))))
@@ -845,9 +845,9 @@ class MBConv1D(nn.Module):
         # Squeeze-and-Excitation (bottleneck sized from pre-expansion channels)
         self.se: SqueezeExcitation1DLinear | None = None
         if self.has_se:
-            assert (
-                config.se_ratio is not None
-            ), "se_ratio must be set when has_se is True"
+            assert config.se_ratio is not None, (
+                "se_ratio must be set when has_se is True"
+            )
             squeeze_channels = max(1, int(config.input_channels * config.se_ratio))
             self.se = SqueezeExcitation1DLinear(
                 expanded_channels,
@@ -887,12 +887,12 @@ class MBConv1D(nn.Module):
         Returns:
             torch.Tensor: Output tensor after MBConv transformations.
         """
-        assert (
-            x.dim() == 3
-        ), f"MBConv1D expected a 3D tensor with shape (batch_size, channels, sequence_length), got {x.dim()}"
-        assert (
-            x.shape[1] == self.config.input_channels
-        ), f"MBConv1D expected {self.config.input_channels} input channels, got {x.shape[1]}"
+        assert x.dim() == 3, (
+            f"MBConv1D expected a 3D tensor with shape (batch_size, channels, sequence_length), got {x.dim()}"
+        )
+        assert x.shape[1] == self.config.input_channels, (
+            f"MBConv1D expected {self.config.input_channels} input channels, got {x.shape[1]}"
+        )
         identity = x
         x = self.pre_norm(x)
 
@@ -1006,12 +1006,12 @@ class FusedMBConv1D(nn.Module):
         Returns:
             torch.Tensor: Output tensor after Fused-MBConv transformations.
         """
-        assert (
-            x.dim() == 3
-        ), f"FusedMBConv1D expected a 3D tensor with shape (batch_size, channels, sequence_length), got {x.dim()}"
-        assert (
-            x.shape[1] == self.config.input_channels
-        ), f"FusedMBConv1D expected {self.config.input_channels} input channels, got {x.shape[1]}"
+        assert x.dim() == 3, (
+            f"FusedMBConv1D expected a 3D tensor with shape (batch_size, channels, sequence_length), got {x.dim()}"
+        )
+        assert x.shape[1] == self.config.input_channels, (
+            f"FusedMBConv1D expected {self.config.input_channels} input channels, got {x.shape[1]}"
+        )
         identity = x
         x = self.pre_norm(x)
 
@@ -1098,9 +1098,7 @@ class ScalableEfficientNet1D(nn.Module):
         if not 0.0 <= block_dropout < 1.0:
             raise ValueError(f"block_dropout must be in [0, 1), got {block_dropout}")
         if len(stage_configs) == 0:
-            raise ValueError(
-                f"stage_configs must be non-empty, got {repr(stage_configs)}"
-            )
+            raise ValueError(f"stage_configs must be non-empty, got {stage_configs!r}")
 
         self.input_channels = input_channels
         self.input_length = input_length
@@ -1302,13 +1300,13 @@ class ScalableEfficientNet1D(nn.Module):
 
         # validate channel and sequence dimensions
         expected_input_channels = self.resolve_input_shape()[0]
-        assert (
-            x.shape[1] == expected_input_channels
-        ), f"ScalableEfficientNet1D expected {expected_input_channels} input channels, got {x.shape[1]}"
+        assert x.shape[1] == expected_input_channels, (
+            f"ScalableEfficientNet1D expected {expected_input_channels} input channels, got {x.shape[1]}"
+        )
         if self.input_length is not None:
-            assert (
-                x.shape[2] == self.input_length
-            ), f"ScalableEfficientNet1D expected sequence length {self.input_length}, got {x.shape[2]}"
+            assert x.shape[2] == self.input_length, (
+                f"ScalableEfficientNet1D expected sequence length {self.input_length}, got {x.shape[2]}"
+            )
 
         # apply stem and stage blocks
         x = self.stem(x)

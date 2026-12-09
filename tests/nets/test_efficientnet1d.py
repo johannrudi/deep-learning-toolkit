@@ -10,7 +10,7 @@ from typing import cast
 
 import pytest
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.nn.utils import parametrize
 
 from dlk.nets.efficientnet1d import (

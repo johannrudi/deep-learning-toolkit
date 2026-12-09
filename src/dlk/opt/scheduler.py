@@ -300,4 +300,4 @@ def create_learning_rate_scheduler_from_params(
             optimizer, step_size=step_size, gamma=gamma
         )
 
-    raise ValueError(f"unknown scheduler type: {repr(scheduler_type)}")
+    raise ValueError(f"unknown scheduler type: {scheduler_type!r}")

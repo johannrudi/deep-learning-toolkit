@@ -9,7 +9,7 @@ from typing import Literal, cast
 
 import pytest
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.nn.utils import parametrize
 
 from dlk.nets.spectral_norm import (

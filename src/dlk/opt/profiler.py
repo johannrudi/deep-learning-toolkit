@@ -205,9 +205,9 @@ def trace_handler(
     logger.info(f"Wrote Chrome trace to {trace_path}")
 
 
-def _select_profiler_activities() -> (
-    tuple[list[torch.profiler.ProfilerActivity], ProfileDevice | None]
-):
+def _select_profiler_activities() -> tuple[
+    list[torch.profiler.ProfilerActivity], ProfileDevice | None
+]:
     """Select profiler activities for the available hardware.
 
     Uses the activities-based profiler API and avoids legacy flags.

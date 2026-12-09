@@ -5,7 +5,7 @@
 """Tests for 2D convolutional network building blocks."""
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from dlk.nets.conv2d import (
     ConvUpsampleNet_Interpolate,

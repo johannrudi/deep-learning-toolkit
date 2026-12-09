@@ -8,7 +8,7 @@ import math
 from typing import Any
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from dlk.nets.mlp import MLPNet
 from dlk.nets.utils import Activation
@@ -48,9 +48,9 @@ class DataEmbedding(nn.Module):
             Output tensor with shape ``(..., output_size)``.
         """
         assert 1 <= x.dim(), f"{x.dim()=}"
-        assert (
-            x.size(-1) == self.embedding.in_features
-        ), f"{x.size(-1)=}, {self.embedding.in_features=}"
+        assert x.size(-1) == self.embedding.in_features, (
+            f"{x.size(-1)=}, {self.embedding.in_features=}"
+        )
         in_size = x.size()
         x = torch.reshape(x, (-1, in_size[-1]))
         y = self.embedding(x)
@@ -129,9 +129,9 @@ class PositionalEmbedding(nn.Module):
             Tensor with the same shape as ``x``.
         """
         assert 3 == x.dim(), f"{x.dim()=}"
-        assert x.size(-1) == self.pos_embedding.size(
-            -1
-        ), f"{x.size(-1)=}, {self.pos_embedding.size(-1)=}"
+        assert x.size(-1) == self.pos_embedding.size(-1), (
+            f"{x.size(-1)=}, {self.pos_embedding.size(-1)=}"
+        )
         y = x + self.pos_embedding[:, : x.size(1)]
         if self.dropout is not None:
             y = self.dropout(y)

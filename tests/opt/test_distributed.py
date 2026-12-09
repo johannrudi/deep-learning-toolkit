@@ -248,9 +248,8 @@ def test_session_single_process_reraises_and_leaves_no_group(
     class _Boom(Exception):
         """Marker exception raised inside the session block."""
 
-    with pytest.raises(_Boom):
-        with distributed.session():
-            raise _Boom("boom")
+    with pytest.raises(_Boom), distributed.session():
+        raise _Boom("boom")
 
     assert not distributed.is_distributed()
 
@@ -410,9 +409,8 @@ def _session_exception_worker(rank: int, world_size: int, port: int) -> None:
     class _Boom(Exception):
         """Marker exception raised inside the session block."""
 
-    with pytest.raises(_Boom):
-        with distributed.session():
-            raise _Boom("boom")
+    with pytest.raises(_Boom), distributed.session():
+        raise _Boom("boom")
 
     assert not distributed.is_distributed()
 

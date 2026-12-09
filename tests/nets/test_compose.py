@@ -11,7 +11,7 @@ from typing import Any, Literal
 
 import pytest
 import torch
-import torch.nn as nn
+from torch import nn
 
 from dlk.nets.compose import (
     ComposedNet,

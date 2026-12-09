@@ -267,12 +267,12 @@ def _update_nested_parameters(
         if key not in params:
             if allow_new_keys:
                 print(
-                    f"Info: parameter {repr(current_key_path)} did not exist and was added"
+                    f"Info: parameter {current_key_path!r} did not exist and was added"
                 )
                 params[key] = value
             else:
                 print(
-                    f"Warning: parameter {repr(current_key_path)} does not exist and is ignored",
+                    f"Warning: parameter {current_key_path!r} does not exist and is ignored",
                     file=sys.stderr,
                 )
             continue
@@ -292,7 +292,7 @@ def _update_nested_parameters(
         if isinstance(current_value, dict) and value is not None:
             # `null` is an intentional "clear this" override, not a type mismatch
             print(
-                f"Warning: expected dict, but got value {repr(value)} and is ignored",
+                f"Warning: expected dict, but got value {value!r} and is ignored",
                 file=sys.stderr,
             )
             continue

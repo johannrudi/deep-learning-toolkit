@@ -122,7 +122,9 @@ Google style, as everywhere in `dlk`. The opening line names the target: "Typed 
 
 ```python
 def test_config_fields_are_valid_dataloader_arguments() -> None:
-    dataloader_parameters = inspect.signature(torch.utils.data.DataLoader.__init__).parameters
+    dataloader_parameters = inspect.signature(
+        torch.utils.data.DataLoader.__init__
+    ).parameters
     config_fields = {field.name for field in dataclasses.fields(DataLoaderConfig)}
     assert config_fields <= dataloader_parameters.keys()
 ```

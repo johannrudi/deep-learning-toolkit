@@ -113,8 +113,7 @@ def mmd2_rbf(
     M = y.shape[0]
     if N < 2 or M < 2:
         raise ValueError(
-            "unbiased estimation requires at least two samples per set, "
-            f"got {N=}, {M=}"
+            f"unbiased estimation requires at least two samples per set, got {N=}, {M=}"
         )
     return (
         (Kxx.sum() - Kxx.diag().sum()) / (N * (N - 1) + 1e-12)

@@ -25,7 +25,7 @@ import dataclasses
 import importlib
 import inspect
 import sys
-from typing import Any, Optional
+from typing import Any
 
 PARAM_PREFIX = "param_"
 
@@ -192,7 +192,7 @@ def main(argv: list[str]) -> int:
     if len(argv) == 1:
         return 0
 
-    config: Optional[Any] = resolve(argv[1])
+    config: Any | None = resolve(argv[1])
     if not dataclasses.is_dataclass(config):
         raise SystemExit(f"{argv[1]} is not a dataclass")
 

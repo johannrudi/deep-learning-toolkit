@@ -57,11 +57,9 @@ class _Discriminator(torch.nn.Module):
         return self.layers(torch.cat((x, y), dim=1))
 
 
-def _build_gan() -> (
-    tuple[
-        torch.nn.Module, torch.nn.Module, torch.optim.Optimizer, torch.optim.Optimizer
-    ]
-):
+def _build_gan() -> tuple[
+    torch.nn.Module, torch.nn.Module, torch.optim.Optimizer, torch.optim.Optimizer
+]:
     """Build a tiny deterministic generator/critic pair with SGD optimizers."""
     g_net = _Generator()
     d_net = _Discriminator()
@@ -124,9 +122,9 @@ def _train(
     return epoch_dlog, d_net
 
 
-def _make_recording_loss_fn() -> (
-    tuple[GANLossFn, list[tuple[torch.Tensor, torch.Tensor]]]
-):
+def _make_recording_loss_fn() -> tuple[
+    GANLossFn, list[tuple[torch.Tensor, torch.Tensor]]
+]:
     """Build `_loss_fn`, plus the list of `(d_outputs_gen, d_outputs_data)` from discriminator steps.
 
     Generator-step calls (`d_outputs_data is None`) are not recorded, so the
@@ -169,9 +167,9 @@ def test_regularizer_ignoring_both_keywords_trains() -> None:
     assert epoch_dlog["d_pre_reg_mean"].shape == (1,)
 
 
-def _both_keywords_regularizer() -> (
-    tuple[DiscriminatorRegularizerFn, list[dict[str, torch.Tensor]]]
-):
+def _both_keywords_regularizer() -> tuple[
+    DiscriminatorRegularizerFn, list[dict[str, torch.Tensor]]
+]:
     """Build a regularizer that records the `d_outputs_gen`/`d_outputs_data` it is called with."""
     calls: list[dict[str, torch.Tensor]] = []
 

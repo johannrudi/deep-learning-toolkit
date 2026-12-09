@@ -10,7 +10,7 @@ from dataclasses import dataclass, fields
 from typing import Any, Literal
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 CompileMode = Literal[
     "default",

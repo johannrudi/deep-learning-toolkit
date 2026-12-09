@@ -10,7 +10,7 @@ from contextlib import nullcontext
 import torch
 import torch.nn.functional as F
 
-import dlk.opt.distributed as distributed
+from dlk.opt import distributed
 
 
 def _critic(

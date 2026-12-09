@@ -88,7 +88,9 @@ Keep `find_unused_parameters=False` and `static_graph=False` (the defaults); the
 Create the sampler with the context and the **base** seed, then thread it into the DataLoader:
 
 ```python
-sampler = distributed.sampler_create(dataset, ctx=ctx, shuffle=shuffle, base_seed=base_seed)
+sampler = distributed.sampler_create(
+    dataset, ctx=ctx, shuffle=shuffle, base_seed=base_seed
+)
 if sampler is not None:
     dataloader_kwargs["sampler"] = sampler
     dataloader_kwargs["shuffle"] = False
@@ -199,7 +201,9 @@ Optional; read this the first time an application goes distributed, or when the 
 
 ```python
 batch = next(iter(dataloader))[0].to(ctx.device)
-print(f"[rank {ctx.rank}] batches differ: {distributed.check_batch_ranks_differ(batch)}")
+print(
+    f"[rank {ctx.rank}] batches differ: {distributed.check_batch_ranks_differ(batch)}"
+)
 print(f"[rank {ctx.rank}] replica drift: {distributed.check_net_replica_drift(net)}")
 ```
 

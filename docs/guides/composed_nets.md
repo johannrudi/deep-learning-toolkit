@@ -74,7 +74,9 @@ g_net = create_composed_net(
     modules={
         "stem_y": EfficientNetV1BB0(input_channels=3, input_length=32, num_classes=8),
         "stem_z": MLPResNet(4, 4, residual_blocks_sizes=((4, 4, 8, 4),)),
-        "trunk": MLPResNet(12, 3, residual_blocks_sizes=((16, 16, 32, 16), (16, 16, 32, 16))),
+        "trunk": MLPResNet(
+            12, 3, residual_blocks_sizes=((16, 16, 32, 16), (16, 16, 32, 16))
+        ),
     },
 )
 ```
@@ -144,7 +146,9 @@ uv run --no-sync python examples/nets/compose_conditional_gan.py
 ```python
 from dlk.opt.utils import checkpoint_load
 
-reloaded = create_composed_net(**config.to_kwargs(), modules={...})  # same graph, fresh modules
+reloaded = create_composed_net(
+    **config.to_kwargs(), modules={...}
+)  # same graph, fresh modules
 checkpoint_load(checkpoint_path, reloaded)
 assert set(reloaded.state_dict()) == set(g_net.state_dict())
 ```
@@ -165,7 +169,9 @@ from dlk.nets.compose import HiddenEdge, NodeConfig
 nodes = (
     NodeConfig("stem_y", inputs=("features",)),
     NodeConfig("stem_z", inputs=("latent",)),
-    NodeConfig("trunk", inputs=("stem_y",), hidden_inputs=(HiddenEdge("stem_z", block=0),)),
+    NodeConfig(
+        "trunk", inputs=("stem_y",), hidden_inputs=(HiddenEdge("stem_z", block=0),)
+    ),
 )
 ```
 

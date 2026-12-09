@@ -11,7 +11,7 @@ and 15).
 from typing import TypeVar, cast
 
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.nn.utils import parametrize
 from torch.nn.utils.parametrizations import _SpectralNorm, spectral_norm
 
@@ -100,12 +100,12 @@ class DepthwiseSpectralNorm(nn.Module):
         Returns:
             The normalized weight, of the same shape.
         """
-        assert (
-            weight.ndim == 3 and weight.size(1) == 1
-        ), f"expected a depthwise weight of shape (C, 1, k), got {tuple(weight.shape)}"
-        assert (
-            weight.size(2) <= self.dft_length
-        ), f"kernel size {weight.size(2)} exceeds dft_length {self.dft_length}"
+        assert weight.ndim == 3 and weight.size(1) == 1, (
+            f"expected a depthwise weight of shape (C, 1, k), got {tuple(weight.shape)}"
+        )
+        assert weight.size(2) <= self.dft_length, (
+            f"kernel size {weight.size(2)} exceeds dft_length {self.dft_length}"
+        )
         spectrum = torch.fft.rfft(weight[:, 0, :], n=self.dft_length)
         return weight / spectrum.abs().amax()
 

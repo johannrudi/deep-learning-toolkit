@@ -4,7 +4,7 @@
 
 import os
 from dataclasses import InitVar, dataclass, field, fields
-from typing import Any, Optional
+from typing import Any
 
 import torch
 
@@ -48,27 +48,27 @@ class DataLoaderConfig:
     shuffle: bool
     drop_last: bool
     batch_size: int
-    param_num_workers: InitVar[Optional[int]] = None
-    param_prefetch_factor: InitVar[Optional[int]] = None
-    param_pin_memory: InitVar[Optional[bool]] = None
-    param_persistent_workers: InitVar[Optional[bool]] = None
-    param_multiprocessing_context: InitVar[Optional[str]] = None
+    param_num_workers: InitVar[int | None] = None
+    param_prefetch_factor: InitVar[int | None] = None
+    param_pin_memory: InitVar[bool | None] = None
+    param_persistent_workers: InitVar[bool | None] = None
+    param_multiprocessing_context: InitVar[str | None] = None
     num_workers: int = field(init=False)
-    prefetch_factor: Optional[int] = field(init=False, default=None)
+    prefetch_factor: int | None = field(init=False, default=None)
     pin_memory: bool = field(init=False, default=False)
     persistent_workers: bool = field(init=False, default=False)
-    multiprocessing_context: Optional[str] = field(init=False, default=None)
+    multiprocessing_context: str | None = field(init=False, default=None)
     timeout: float = 0
     pin_memory_device: str = ""
     in_order: bool = True
 
     def __post_init__(
         self,
-        param_num_workers: Optional[int],
-        param_prefetch_factor: Optional[int],
-        param_pin_memory: Optional[bool],
-        param_persistent_workers: Optional[bool],
-        param_multiprocessing_context: Optional[str],
+        param_num_workers: int | None,
+        param_prefetch_factor: int | None,
+        param_pin_memory: bool | None,
+        param_persistent_workers: bool | None,
+        param_multiprocessing_context: str | None,
     ) -> None:
         self.num_workers = (
             param_num_workers

@@ -365,7 +365,7 @@ def epoch_log_summary(
         return
 
     summary = dlog["summary"]
-    first_epoch = f"epoch 0"
+    first_epoch = "epoch 0"
     rest_epochs = f"epochs 1..{n_epochs - 1}"
     note = " (mean of per-rank medians)" if distributed.is_distributed() else ""
 

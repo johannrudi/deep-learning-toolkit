@@ -9,8 +9,8 @@ from collections.abc import Callable
 from typing import Any, Literal, Protocol, cast
 
 import torch
-import torch.nn as nn
 from prettytable import PrettyTable
+from torch import nn
 
 from dlk.nets.spectral_norm import get_spectral_norm
 

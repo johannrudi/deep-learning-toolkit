@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2024-present Johann Rudi <jrudi@vt.edu>
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # AGENTS.md
 
 Developer and user docs, written in markdown, are stored in `docs/`

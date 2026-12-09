@@ -39,11 +39,11 @@ import pathlib
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import torch  # noqa: E402
-import torch.nn as nn  # noqa: E402
+import matplotlib.pyplot as plt
+import torch
+from torch import nn
 
-from dlk.nets.efficientnet1d import (  # noqa: E402
+from dlk.nets.efficientnet1d import (
     NET_BASELINE,
     NET_EFBN_SHGN,
     NET_EXACT_SN_FLOORED_PRE_GN,

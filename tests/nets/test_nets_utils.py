@@ -6,7 +6,7 @@
 
 import pytest
 import torch
-import torch.nn as nn
+from torch import nn
 from torch.nn.utils.parametrizations import spectral_norm
 
 from dlk.nets.utils import set_init_parameters

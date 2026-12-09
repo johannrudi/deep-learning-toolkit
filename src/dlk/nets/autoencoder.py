@@ -5,7 +5,7 @@
 """Autoencoder network wrapper that composes encoder and decoder modules."""
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from dlk.nets.utils import TensorTransform
 

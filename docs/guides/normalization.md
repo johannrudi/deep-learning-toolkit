@@ -213,7 +213,9 @@ candidates = {
     "channel_rms": ChannelRMSNorm,
     "batch": nn.BatchNorm1d,
 }
-block = UniversalMultiLevelBlock(8, kernel_size=5, normalization=candidates["instance"], skip_connection=True)
+block = UniversalMultiLevelBlock(
+    8, kernel_size=5, normalization=candidates["instance"], skip_connection=True
+)
 ```
 
 Every candidate in this mapping builds and runs a forward pass on a `(4, 8, 64)` input. Keep the rest of the architecture fixed across candidates, so the comparison measures the normalization and nothing else.
