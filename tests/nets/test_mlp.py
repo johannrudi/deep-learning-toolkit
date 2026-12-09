@@ -12,7 +12,7 @@ from dlk.nets.mlp import AttentionBlock, MLPNet, MLPNet_MultIn, MLPResNet, Resid
 
 def test_mlpnet_forward_with_hidden_activation() -> None:
     """Run a forward pass for ``MLPNet`` with hidden-layer activation."""
-    net = MLPNet(4, 3, hidden_layers_activation=nn.SiLU())
+    net = MLPNet(4, 3, hidden_layers_activation=nn.SiLU)
     x = torch.tensor([[1.0, -1.0, 1.0, -1.0]])
 
     y = net(x)
@@ -22,7 +22,7 @@ def test_mlpnet_forward_with_hidden_activation() -> None:
 
 def test_mlpnet_forward_with_input_activation() -> None:
     """Run a forward pass for ``MLPNet`` with an input-layer activation."""
-    net = MLPNet(4, 3, input_layer_activation=nn.SiLU())
+    net = MLPNet(4, 3, input_layer_activation=nn.SiLU)
     x = torch.randn(8, 4)
 
     y = net(x)
@@ -32,7 +32,7 @@ def test_mlpnet_forward_with_input_activation() -> None:
 
 def test_mlpnet_output_sigmoid_maps_values_to_unit_interval() -> None:
     """Map MLP outputs to the unit interval when using a sigmoid output layer."""
-    net = MLPNet(4, 3, output_layer_activation=nn.Sigmoid())
+    net = MLPNet(4, 3, output_layer_activation=nn.Sigmoid)
     x = torch.randn(128, 4)
 
     y = net(x)
@@ -165,7 +165,7 @@ def test_mlpresnet_spectral_norm_wraps_every_linear() -> None:
         4,
         10,
         embedding_size=6,
-        input_layer_activation=nn.Tanh(),
+        input_layer_activation=nn.Tanh,
         residual_blocks_sizes=[(16, 32, 128, 16), (16, 16, 64, 8)],
         attention_blocks_n_heads=[3, 0],
         enable_spectral_norm=True,

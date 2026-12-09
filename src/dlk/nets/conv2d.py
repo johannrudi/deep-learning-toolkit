@@ -11,9 +11,10 @@ import torch
 from torch import nn
 
 from dlk.nets.utils import (
-    Activation,
+    ActivationFactory,
     NormalizationFactory,
     get_gain,
+    resolve_activation,
     set_init_parameters,
     set_zero_parameters,
 )
@@ -31,14 +32,17 @@ class ConvNet(nn.Module):
         hidden_conv_layers_channels_mult: Multipliers used to derive each convolution layer's
             output channels from `input_channels`.
         hidden_conv_layers_kernels: Kernel sizes for hidden convolution layers.
-        hidden_conv_layers_activation: Activation applied after each hidden convolution layer.
+        hidden_conv_layers_activation: Activation factory, called once per hidden
+            convolution layer; `True` for ReLU, `False` for no activation.
         hidden_conv_layers_kwargs: Extra keyword arguments for hidden convolution layers.
         hidden_dense_input_size: Flattened feature size that feeds the first dense layer.
         hidden_dense_layers_sizes: Hidden dense layer sizes.
-        hidden_dense_layers_activation: Activation applied after each hidden dense layer.
+        hidden_dense_layers_activation: Activation factory, called once per hidden
+            dense layer; `True` for ReLU, `False` for no activation.
         hidden_dense_layers_kwargs: Extra keyword arguments for hidden dense layers.
         output_size: Output size for the optional output dense layer.
-        output_layer_activation: Activation applied after the output layer.
+        output_layer_activation: Activation factory after the output layer, or
+            `False` for no activation.
         output_layer_kwargs: Extra keyword arguments for the output layer.
         use_dropout: Dropout probability. Falsy values disable dropout.
     """
@@ -48,14 +52,14 @@ class ConvNet(nn.Module):
         input_channels: int,
         hidden_conv_layers_channels_mult: Sequence[int] | None = None,
         hidden_conv_layers_kernels: Sequence[int] | None = None,
-        hidden_conv_layers_activation: Activation | None = nn.ReLU(),
+        hidden_conv_layers_activation: ActivationFactory | bool = True,
         hidden_conv_layers_kwargs: dict[str, Any] | None = None,
         hidden_dense_input_size: int | None = None,
         hidden_dense_layers_sizes: Sequence[int] | None = None,
-        hidden_dense_layers_activation: Activation | None = nn.ReLU(),
+        hidden_dense_layers_activation: ActivationFactory | bool = True,
         hidden_dense_layers_kwargs: dict[str, Any] | None = None,
         output_size: int | None = None,
-        output_layer_activation: Activation | None = None,
+        output_layer_activation: ActivationFactory | bool = False,
         output_layer_kwargs: dict[str, Any] | None = None,
         use_dropout: float | bool = False,
     ) -> None:
@@ -68,11 +72,27 @@ class ConvNet(nn.Module):
         hidden_dense_layers_sizes = list(hidden_dense_layers_sizes or [])
         hidden_dense_layers_kwargs = dict(hidden_dense_layers_kwargs or {})
         output_layer_kwargs = dict(output_layer_kwargs or {})
+        # resolve activations; `nn.Identity` stands in for no activation
+        conv_activation = (
+            resolve_activation(
+                hidden_conv_layers_activation, nn.ReLU, "hidden_conv_layers_activation"
+            )
+            or nn.Identity
+        )
+        dense_activation = (
+            resolve_activation(
+                hidden_dense_layers_activation,
+                nn.ReLU,
+                "hidden_dense_layers_activation",
+            )
+            or nn.Identity
+        )
+        output_activation = (
+            resolve_activation(output_layer_activation, None, "output_layer_activation")
+            or nn.Identity
+        )
         # set from arguments
         self.input_channels = input_channels
-        self.hidden_conv_layers_activation = hidden_conv_layers_activation
-        self.hidden_dense_layers_activation = hidden_dense_layers_activation
-        self.output_layer_activation = output_layer_activation
         self.dropout = nn.Dropout(float(use_dropout)) if use_dropout else None
         # create hidden convolutional layers
         assert len(hidden_conv_layers_channels_mult) == len(
@@ -80,14 +100,16 @@ class ConvNet(nn.Module):
         ), "hidden_conv_layers_channels_mult and hidden_conv_layers_kernels must match."
         in_channels = input_channels
         self.hidden_conv_layers = nn.ModuleList()
+        self.hidden_conv_activations = nn.ModuleList()
         for channel_mult, kernel_size in zip(
-            hidden_conv_layers_channels_mult, hidden_conv_layers_kernels
+            hidden_conv_layers_channels_mult, hidden_conv_layers_kernels, strict=True
         ):
             out_channels = channel_mult * input_channels
             layer = nn.Conv2d(
                 in_channels, out_channels, kernel_size, **hidden_conv_layers_kwargs
             )
             self.hidden_conv_layers.append(layer)
+            self.hidden_conv_activations.append(conv_activation())
             in_channels = out_channels
         # create hidden dense layers
         assert (
@@ -98,16 +120,19 @@ class ConvNet(nn.Module):
         )
         in_size = hidden_dense_input_size
         self.hidden_dense_layers = nn.ModuleList()
+        self.hidden_dense_activations = nn.ModuleList()
         for layer_size in hidden_dense_layers_sizes:
             assert in_size is not None
             layer = nn.Linear(in_size, layer_size, **hidden_dense_layers_kwargs)
             self.hidden_dense_layers.append(layer)
+            self.hidden_dense_activations.append(dense_activation())
             in_size = layer_size
         # create output layer
         if in_size is not None and output_size is not None:
             self.output_layer = nn.Linear(in_size, output_size, **output_layer_kwargs)
         else:
             self.output_layer = None
+        self.output_layer_activation = output_activation()
         # initialize parameters
         self.init_parameters()
 
@@ -128,25 +153,23 @@ class ConvNet(nn.Module):
         )
         h = x
         # apply hidden convolutional layers
-        for layer in self.hidden_conv_layers:
-            h = layer(h)
-            if self.hidden_conv_layers_activation is not None:
-                h = self.hidden_conv_layers_activation(h)
+        for layer, activation in zip(
+            self.hidden_conv_layers, self.hidden_conv_activations, strict=True
+        ):
+            h = activation(layer(h))
             if self.dropout is not None:
                 h = self.dropout(h)
         h = torch.flatten(h, 1)
         # apply hidden dense layers
-        for layer in self.hidden_dense_layers:
-            h = layer(h)
-            if self.hidden_dense_layers_activation is not None:
-                h = self.hidden_dense_layers_activation(h)
+        for layer, activation in zip(
+            self.hidden_dense_layers, self.hidden_dense_activations, strict=True
+        ):
+            h = activation(layer(h))
             if self.dropout is not None:
                 h = self.dropout(h)
         # apply output layer
         if self.output_layer is not None:
-            y = self.output_layer(h)
-            if self.output_layer_activation is not None:
-                y = self.output_layer_activation(y)
+            y = self.output_layer_activation(self.output_layer(h))
         else:
             y = h
         return y
@@ -154,13 +177,15 @@ class ConvNet(nn.Module):
     def init_parameters(self) -> None:
         """Initialize trainable parameters with activation-aware gains."""
         # initialize hidden convolutional layers
-        gain = get_gain(self.hidden_conv_layers_activation, default="conv2d")
-        for layer in self.hidden_conv_layers:
-            set_init_parameters(layer, gain)
+        for layer, activation in zip(
+            self.hidden_conv_layers, self.hidden_conv_activations, strict=True
+        ):
+            set_init_parameters(layer, get_gain(activation, default="conv2d"))
         # initialize hidden dense layers
-        gain = get_gain(self.hidden_dense_layers_activation, default="conv2d")
-        for layer in self.hidden_dense_layers:
-            set_init_parameters(layer, gain)
+        for layer, activation in zip(
+            self.hidden_dense_layers, self.hidden_dense_activations, strict=True
+        ):
+            set_init_parameters(layer, get_gain(activation, default="conv2d"))
         # initialize output layer
         gain = get_gain(self.output_layer_activation, default="conv2d")
         if self.output_layer is not None:
@@ -180,13 +205,17 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
         scale_factor: Spatial upsampling factor used by pixel shuffle.
         pre_up_layers_channels: Channels for hidden convolution layers before upsampling.
         pre_up_layers_kernels: Kernel sizes for hidden convolution layers before upsampling.
-        pre_up_layers_activation: Activation applied before upsampling.
+        pre_up_layers_activation: Activation factory, called once per layer
+            before upsampling; `True` for ReLU, `False` for no activation.
         pre_up_layers_kwargs: Extra keyword arguments for pre-upsampling convolutions.
         post_up_layers_channels: Channels for hidden convolution layers after upsampling.
         post_up_layers_kernels: Kernel sizes for hidden convolution layers after upsampling.
-        post_up_layers_activation: Activation applied around post-upsampling layers.
+        post_up_layers_activation: Activation factory, called once per layer
+            after upsampling and applied before it; `True` for ReLU, `False` for
+            no activation.
         post_up_layers_kwargs: Extra keyword arguments for post-upsampling convolutions.
-        output_activation: Activation applied to final network output.
+        output_activation: Activation factory for the network output, or `False`
+            for no activation.
         use_dropout: Dropout probability. Falsy values disable dropout.
     """
 
@@ -196,13 +225,13 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
         scale_factor: int,
         pre_up_layers_channels: Sequence[int] | None = None,
         pre_up_layers_kernels: Sequence[int] | None = None,
-        pre_up_layers_activation: Activation | None = nn.ReLU(),
+        pre_up_layers_activation: ActivationFactory | bool = True,
         pre_up_layers_kwargs: dict[str, Any] | None = None,
         post_up_layers_channels: Sequence[int] | None = None,
         post_up_layers_kernels: Sequence[int] | None = None,
-        post_up_layers_activation: Activation | None = nn.ReLU(),
+        post_up_layers_activation: ActivationFactory | bool = True,
         post_up_layers_kwargs: dict[str, Any] | None = None,
-        output_activation: Activation | None = None,
+        output_activation: ActivationFactory | bool = False,
         use_dropout: float | bool = False,
     ) -> None:
         super().__init__()
@@ -216,12 +245,27 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
         post_up_layers_kwargs = dict(post_up_layers_kwargs or {})
         post_up_layers_kwargs.setdefault("padding", 1)
         post_up_layers_kwargs.setdefault("padding_mode", "replicate")
+        # resolve activations; `nn.Identity` stands in for no activation
+        pre_up_activation = (
+            resolve_activation(
+                pre_up_layers_activation, nn.ReLU, "pre_up_layers_activation"
+            )
+            or nn.Identity
+        )
+        post_up_activation = (
+            resolve_activation(
+                post_up_layers_activation, nn.ReLU, "post_up_layers_activation"
+            )
+            or nn.Identity
+        )
+        output_activation_factory = (
+            resolve_activation(output_activation, None, "output_activation")
+            or nn.Identity
+        )
         # set from arguments
         self.input_channels = input_channels
         self.scale_factor = scale_factor
-        self.pre_up_layers_activation = pre_up_layers_activation
-        self.post_up_layers_activation = post_up_layers_activation
-        self.output_activation = output_activation
+        self.output_activation = output_activation_factory()
         self.dropout = nn.Dropout(float(use_dropout)) if use_dropout else None
         # create hidden convolutional layers before upsampling
         assert len(pre_up_layers_channels) == len(pre_up_layers_kernels), (
@@ -229,7 +273,10 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
         )
         in_channels = input_channels
         self.pre_up_layers = nn.ModuleList()
-        for channels, kernel_size in zip(pre_up_layers_channels, pre_up_layers_kernels):
+        self.pre_up_activations = nn.ModuleList()
+        for channels, kernel_size in zip(
+            pre_up_layers_channels, pre_up_layers_kernels, strict=True
+        ):
             layer = nn.Conv2d(
                 in_channels,
                 channels,
@@ -237,6 +284,7 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
                 **pre_up_layers_kwargs,
             )
             self.pre_up_layers.append(layer)
+            self.pre_up_activations.append(pre_up_activation())
             in_channels = channels
         # create upsample layer
         up_kernel_size = pre_up_layers_kernels[-1] if pre_up_layers_kernels else 3
@@ -252,8 +300,9 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
         )
         in_channels = input_channels
         self.post_up_layers = nn.ModuleList()
+        self.post_up_activations = nn.ModuleList()
         for channels, kernel_size in zip(
-            post_up_layers_channels, post_up_layers_kernels
+            post_up_layers_channels, post_up_layers_kernels, strict=True
         ):
             layer = nn.Conv2d(
                 in_channels,
@@ -262,6 +311,7 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
                 **post_up_layers_kwargs,
             )
             self.post_up_layers.append(layer)
+            self.post_up_activations.append(post_up_activation())
             in_channels = channels
         # initialize parameters
         self.init_parameters()
@@ -283,46 +333,41 @@ class ConvUpsampleNet_Reshuffle(nn.Module):
         )
         h = x
         # apply hidden convolutional layers before upsampling
-        for layer in self.pre_up_layers:
-            h = layer(h)
-            if self.pre_up_layers_activation is not None:
-                h = self.pre_up_layers_activation(h)
+        for layer, activation in zip(
+            self.pre_up_layers, self.pre_up_activations, strict=True
+        ):
+            h = activation(layer(h))
             if self.dropout is not None:
                 h = self.dropout(h)
         # apply upsample layer
         h = self.up_layer(h)
         h = nn.functional.pixel_shuffle(h, self.scale_factor)
         # apply hidden convolutional layers after upsampling
-        for layer in self.post_up_layers:
-            if self.post_up_layers_activation is not None:
-                h = self.post_up_layers_activation(h)
+        for layer, activation in zip(
+            self.post_up_layers, self.post_up_activations, strict=True
+        ):
+            h = activation(h)
             if self.dropout is not None:
                 h = self.dropout(h)
             h = layer(h)
         # apply output activation
-        if self.output_activation is not None:
-            y = self.output_activation(h)
-        else:
-            y = h
-        return y
+        return self.output_activation(h)
 
     def init_parameters(self) -> None:
         """Initialize trainable parameters with activation-aware gains."""
         # initialize hidden convolutional layers before upsampling
-        gain = get_gain(self.pre_up_layers_activation, default="conv2d")
-        for layer in self.pre_up_layers:
-            set_init_parameters(layer, gain)
-        # initialize hidden convolutional layers after upsampling
-        if self.post_up_layers:
-            gain = get_gain(self.post_up_layers_activation, default="conv2d")
-            set_init_parameters(self.up_layer, gain)
-            for layer in self.post_up_layers[:-1]:
-                set_init_parameters(layer, gain)
-            set_init_parameters(
-                self.post_up_layers[-1], get_gain(None, default="conv2d")
-            )
-        else:
-            set_init_parameters(self.up_layer, get_gain(None, default="conv2d"))
+        for layer, activation in zip(
+            self.pre_up_layers, self.pre_up_activations, strict=True
+        ):
+            set_init_parameters(layer, get_gain(activation, default="conv2d"))
+        # initialize upsample layer and layers after it; each layer but the last
+        # feeds an activation and gets its gain
+        layers = [self.up_layer, *self.post_up_layers]
+        for layer, activation in zip(
+            layers[:-1], self.post_up_activations, strict=True
+        ):
+            set_init_parameters(layer, get_gain(activation, default="conv2d"))
+        set_init_parameters(layers[-1], get_gain(None, default="conv2d"))
 
 
 class ConvUpsampleNet_Interpolate(nn.Module):
@@ -332,12 +377,14 @@ class ConvUpsampleNet_Interpolate(nn.Module):
         input_channels: Number of channels in the input tensor.
         conv_layers_channels: Channels for each convolution layer.
         conv_layers_kernels: Kernel sizes for each convolution layer.
-        conv_layers_activation: Activation applied after each hidden convolution layer.
+        conv_layers_activation: Activation factory, called once per convolution
+            layer but the last; `True` for ReLU, `False` for no activation.
         conv_layers_kwargs: Extra keyword arguments for convolution layers.
         upsample_layer_indices: Layer indices before which interpolation is applied.
         scale_factor: Spatial upsampling factor passed to interpolation.
         interp_mode: Interpolation mode used by `torch.nn.functional.interpolate`.
-        output_activation: Optional activation for the final layer output.
+        output_activation: Activation factory for the final layer output, or
+            `False` for no activation.
         use_dropout: Dropout probability. Falsy values disable dropout.
     """
 
@@ -346,12 +393,12 @@ class ConvUpsampleNet_Interpolate(nn.Module):
         input_channels: int,
         conv_layers_channels: Sequence[int] | None = None,
         conv_layers_kernels: Sequence[int] | None = None,
-        conv_layers_activation: Activation | None = nn.ReLU(),
+        conv_layers_activation: ActivationFactory | bool = True,
         conv_layers_kwargs: dict[str, Any] | None = None,
         upsample_layer_indices: Sequence[int] | None = None,
         scale_factor: int = 2,
         interp_mode: str = "nearest",
-        output_activation: Activation | None = None,
+        output_activation: ActivationFactory | bool = False,
         use_dropout: float | bool = False,
     ) -> None:
         super().__init__()
@@ -361,21 +408,33 @@ class ConvUpsampleNet_Interpolate(nn.Module):
         conv_layers_kwargs.setdefault("padding", 1)
         conv_layers_kwargs.setdefault("padding_mode", "replicate")
         upsample_layer_indices = list(upsample_layer_indices or [1])
+        # resolve activations; `nn.Identity` stands in for no activation
+        conv_activation = (
+            resolve_activation(
+                conv_layers_activation, nn.ReLU, "conv_layers_activation"
+            )
+            or nn.Identity
+        )
+        output_activation_factory = (
+            resolve_activation(output_activation, None, "output_activation")
+            or nn.Identity
+        )
         # set from arguments
         self.input_channels = input_channels
         self.upsample_layer_indices = upsample_layer_indices
         self.scale_factor = scale_factor
         self.interp_mode = interp_mode
-        self.conv_layers_activation = conv_layers_activation
-        self.output_activation = output_activation
+        self.output_activation = output_activation_factory()
         self.dropout = nn.Dropout(float(use_dropout)) if use_dropout else None
-        # create hidden convolutional layers
+        # create hidden convolutional layers; the last one has no activation
         assert len(conv_layers_channels) == len(conv_layers_kernels), (
             "conv_layers_channels and conv_layers_kernels must match."
         )
         in_channels = input_channels
         self.conv_layers = nn.ModuleList()
-        for channels, kernel_size in zip(conv_layers_channels, conv_layers_kernels):
+        for channels, kernel_size in zip(
+            conv_layers_channels, conv_layers_kernels, strict=True
+        ):
             layer = nn.Conv2d(
                 in_channels,
                 channels,
@@ -384,6 +443,10 @@ class ConvUpsampleNet_Interpolate(nn.Module):
             )
             self.conv_layers.append(layer)
             in_channels = channels
+        self.conv_activations = nn.ModuleList(
+            conv_activation() for _ in range(len(self.conv_layers) - 1)
+        )
+        self.conv_activations.append(nn.Identity())
         # initialize parameters
         self.init_parameters()
 
@@ -404,32 +467,25 @@ class ConvUpsampleNet_Interpolate(nn.Module):
         )
         h = x
         # apply hidden convolutional layers
-        for i, layer in enumerate(self.conv_layers):
+        for i, (layer, activation) in enumerate(
+            zip(self.conv_layers, self.conv_activations, strict=True)
+        ):
             if i in self.upsample_layer_indices:
                 h = nn.functional.interpolate(
                     h, scale_factor=self.scale_factor, mode=self.interp_mode
                 )
-            h = layer(h)
-            if (
-                self.conv_layers_activation is not None
-                and i < len(self.conv_layers) - 1
-            ):
-                h = self.conv_layers_activation(h)
+            h = activation(layer(h))
             if self.dropout is not None:
                 h = self.dropout(h)
         # apply output activation
-        if self.output_activation is not None:
-            y = self.output_activation(h)
-        else:
-            y = h
-        return y
+        return self.output_activation(h)
 
     def init_parameters(self) -> None:
         """Initialize trainable parameters with activation-aware gains."""
-        gain = get_gain(self.conv_layers_activation, default="conv2d")
-        for layer in self.conv_layers[:-1]:
-            set_init_parameters(layer, gain)
-        set_init_parameters(self.conv_layers[-1], get_gain(None, default="conv2d"))
+        for layer, activation in zip(
+            self.conv_layers, self.conv_activations, strict=True
+        ):
+            set_init_parameters(layer, get_gain(activation, default="conv2d"))
 
 
 # --------------------------------------
@@ -444,7 +500,8 @@ class Downsample(nn.Module):
         input_channels: Number of channels in the input tensor.
         output_channels: Number of channels in the output tensor.
         kernel_size: Convolution kernel size.
-        activation: Activation applied after convolution.
+        activation: Activation factory after convolution, or `False` for no
+            activation.
         dropout: Dropout module applied after activation.
         scale_factor: Downsampling factor applied through convolution stride.
         **conv_kwargs: Additional `nn.Conv2d` keyword arguments.
@@ -455,7 +512,7 @@ class Downsample(nn.Module):
         input_channels: int,
         output_channels: int,
         kernel_size: int | tuple[int, int],
-        activation: Activation | None = None,
+        activation: ActivationFactory | bool = False,
         dropout: nn.Module | None = None,
         scale_factor: int = 2,
         **conv_kwargs: Any,
@@ -475,7 +532,8 @@ class Downsample(nn.Module):
         # set from arguments
         self.input_channels = input_channels
         self.scale_factor = scale_factor
-        self.activation = activation
+        activation_factory = resolve_activation(activation, None)
+        self.activation = activation_factory() if activation_factory else None
         self.dropout = dropout
         # initialize parameters
         self.init_parameters()
@@ -515,7 +573,8 @@ class Upsample(nn.Module):
         input_channels: Number of channels in the input tensor.
         output_channels: Number of channels in the output tensor.
         kernel_size: Convolution kernel size.
-        activation: Activation applied after convolution.
+        activation: Activation factory after convolution, or `False` for no
+            activation.
         dropout: Dropout module applied after activation.
         scale_factor: Upsampling factor used by interpolation.
         interp_mode: Interpolation mode used by `torch.nn.functional.interpolate`.
@@ -527,7 +586,7 @@ class Upsample(nn.Module):
         input_channels: int,
         output_channels: int,
         kernel_size: int | tuple[int, int],
-        activation: Activation | None = None,
+        activation: ActivationFactory | bool = False,
         dropout: nn.Module | None = None,
         scale_factor: int = 2,
         interp_mode: str = "nearest",
@@ -548,7 +607,8 @@ class Upsample(nn.Module):
         self.input_channels = input_channels
         self.scale_factor = scale_factor
         self.interp_mode = interp_mode
-        self.activation = activation
+        activation_factory = resolve_activation(activation, None)
+        self.activation = activation_factory() if activation_factory else None
         self.dropout = dropout
         # initialize parameters
         self.init_parameters()
@@ -592,7 +652,8 @@ class LevelBlock(nn.Module):
         output_channels: Number of channels in the output tensor.
         kernel_size: Convolution kernel size.
         normalization: Normalization module applied after residual addition.
-        activation: Activation applied after normalization.
+        activation: Activation factory after normalization, or `False` for no
+            activation.
         dropout: Dropout module applied after activation.
         **conv_kwargs: Additional `nn.Conv2d` keyword arguments.
     """
@@ -603,7 +664,7 @@ class LevelBlock(nn.Module):
         output_channels: int,
         kernel_size: int | tuple[int, int],
         normalization: nn.Module | None = None,
-        activation: Activation | None = None,
+        activation: ActivationFactory | bool = False,
         dropout: nn.Module | None = None,
         **conv_kwargs: Any,
     ) -> None:
@@ -627,7 +688,8 @@ class LevelBlock(nn.Module):
             self.residual_layer = nn.Conv2d(input_channels, output_channels, 1)
         # create additional layers
         self.normalization = normalization
-        self.activation = activation
+        activation_factory = resolve_activation(activation, None)
+        self.activation = activation_factory() if activation_factory else None
         self.dropout = dropout
         # initialize parameters
         self.init_parameters()

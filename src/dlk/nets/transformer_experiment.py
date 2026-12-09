@@ -11,7 +11,7 @@ import torch
 from torch import nn
 
 from dlk.nets.mlp import MLPNet
-from dlk.nets.utils import Activation
+from dlk.nets.utils import ActivationFactory, resolve_activation
 
 
 class DataEmbedding(nn.Module):
@@ -150,9 +150,9 @@ class Transformer1d0dModel(nn.Module):
         n_encoder_layers: int = 6,
         n_decoder_layers: int = 6,
         feedforward_size: int = 2048,
-        transformer_activation: str | Activation = "relu",
+        transformer_activation: ActivationFactory | bool = True,
         transformer_kwargs: dict[str, Any] | None = None,
-        output_layer_activation: nn.Module | None = None,
+        output_layer_activation: ActivationFactory | bool = False,
         use_dropout: float | bool = False,
     ) -> None:
         """Initialize the transformer model.
@@ -165,9 +165,12 @@ class Transformer1d0dModel(nn.Module):
             n_encoder_layers: Number of transformer encoder layers.
             n_decoder_layers: Number of transformer decoder layers.
             feedforward_size: Size of transformer feedforward layers.
-            transformer_activation: Activation in transformer feedforward blocks.
+            transformer_activation: Activation factory of the transformer
+                feedforward blocks; ``True`` for ReLU. ``nn.Transformer`` copies
+                the module into each layer and requires an activation.
             transformer_kwargs: Additional keyword arguments for ``nn.Transformer``.
-            output_layer_activation: Optional activation applied at model output.
+            output_layer_activation: Activation factory applied at model output,
+                or ``False`` for no activation.
             use_dropout: Dropout probability used by positional and transformer blocks.
 
         Returns:
@@ -180,6 +183,16 @@ class Transformer1d0dModel(nn.Module):
         assert 0 < n_head, f"{n_head=}"
         transformer_kwargs = dict(transformer_kwargs or {})
         self.trg_size = trg_size
+
+        # resolve activation of the transformer, which requires one
+        activation = resolve_activation(
+            transformer_activation, nn.ReLU, "transformer_activation"
+        )
+        if activation is None:
+            raise ValueError(
+                "invalid arg: transformer_activation=False, but nn.Transformer "
+                "requires an activation"
+            )
 
         # create embeddings for input data
         self.encoder_emb = DataEmbedding(src_size, embedding_size)
@@ -199,7 +212,7 @@ class Transformer1d0dModel(nn.Module):
             num_decoder_layers=n_decoder_layers,
             dim_feedforward=feedforward_size,
             dropout=dropout,
-            activation=transformer_activation,
+            activation=activation(),
             batch_first=True,  # tensors provided as (batch, seq, feature)
             **transformer_kwargs,
         )
@@ -209,7 +222,7 @@ class Transformer1d0dModel(nn.Module):
             embedding_size,
             trg_size,
             hidden_layers_sizes=(embedding_size,),
-            hidden_layers_activation=None,
+            hidden_layers_activation=False,
             output_layer_activation=output_layer_activation,
         )
 

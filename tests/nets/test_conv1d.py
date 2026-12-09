@@ -88,11 +88,26 @@ def test_convnet_activation_flags() -> None:
         input_length=8,
         hidden_conv_layers_activation=False,
         hidden_dense_layers_sizes=(4,),
-        hidden_dense_layers_activation=nn.Tanh(),
+        hidden_dense_layers_activation=nn.Tanh,
     )
-    assert net.hidden_conv_layers_activation is None
-    assert isinstance(net.hidden_dense_layers_activation, nn.Tanh)
-    assert isinstance(ConvNet(1).hidden_conv_layers_activation, nn.ReLU)
+    assert all(isinstance(a, nn.Identity) for a in net.hidden_conv_activations)
+    assert all(isinstance(a, nn.Tanh) for a in net.hidden_dense_activations)
+    assert all(isinstance(a, nn.ReLU) for a in ConvNet(1).hidden_conv_activations)
+
+
+def test_convnet_activations_are_not_shared() -> None:
+    """Give every layer its own activation, so trainable ones do not tie."""
+    net = ConvNet(input_channels=1, hidden_conv_layers_activation=nn.PReLU)
+    activations = list(net.hidden_conv_activations)
+    assert len({id(a) for a in activations}) == len(activations) == 3
+
+
+def test_convnet_rejects_invalid_activation() -> None:
+    """Reject module instances, and ``True`` where there is no default."""
+    with pytest.raises(TypeError, match="hidden_conv_layers_activation"):
+        ConvNet(1, hidden_conv_layers_activation=nn.ReLU())
+    with pytest.raises(ValueError, match="output_layer_activation"):
+        ConvNet(1, output_layer_activation=True)
 
 
 @pytest.mark.parametrize(
@@ -325,7 +340,7 @@ def test_multilevel_block_forward_shapes_without_scaling() -> None:
         kernel_size=3,
         normalization=lambda num_channels: nn.GroupNorm(2, num_channels),
         normalization_channels=normalization_channels,
-        activation=nn.SiLU(),
+        activation=nn.SiLU,
         activation_channels=activation_channels,
         output_channels=output_channels,
     )
@@ -446,6 +461,12 @@ def test_convresnet_input_length_sets_mlp_input_size() -> None:
     assert net.resolve_input_shape() == (1, input_length)
     assert net.mlp_resnet is not None
     assert net.mlp_resnet.input_size == 8 * 8
+
+
+def test_convresnet_rejects_unknown_params() -> None:
+    """Reject keys of ``conv_resnet_params`` that the network would ignore."""
+    with pytest.raises(ValueError, match="conv_kwargs"):
+        ConvResNet(1, conv_resnet_params={"conv_kwargs": {}})
 
 
 def test_convresnet_input_length_checks() -> None:
@@ -859,7 +880,7 @@ def test_multilevel_block_spectral_norm_lipschitz_bound(
         kernel_size=kernel_size,
         output_channels=output_channels,
         normalization=False,
-        activation=nn.ReLU(),
+        activation=nn.ReLU,
         scale_factor=scale_factor,
         skip_connection=True,
         skip_scale=0.5,

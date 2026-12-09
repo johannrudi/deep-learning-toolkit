@@ -17,9 +17,11 @@ from torch.nn.utils import parametrize
 from dlk.nets.mlp import MLPResNet
 from dlk.nets.spectral_norm import set_spectral_norm
 from dlk.nets.utils import (
+    ActivationFactory,
     ModuleFactory,
     NormalizationFactory,
     get_gain,
+    resolve_activation,
     set_init_parameters,
     set_zero_parameters,
 )
@@ -95,19 +97,20 @@ class ConvNet(nn.Module):
         hidden_conv_layers_kernels: Kernel size of each convolution layer.
         hidden_conv_layers_strides: Stride of each convolution layer; defaults
           to the stride in ``hidden_conv_layers_kwargs``, or else 1.
-        hidden_conv_layers_activation: Activation after each convolution layer;
-          ``True`` for ReLU, ``False`` for no activation.
+        hidden_conv_layers_activation: Activation factory, called once per
+          convolution layer; ``True`` for ReLU, ``False`` for no activation.
         hidden_conv_layers_kwargs: Optional keyword arguments for all
           convolution layers.
         pool_conv_output_size: Output length of an adaptive average pooling
           after the convolution layers, or ``None`` to disable pooling.
         hidden_dense_layers_sizes: Width of each hidden dense layer.
-        hidden_dense_layers_activation: Activation after each hidden dense layer;
-          ``True`` for ReLU, ``False`` for no activation.
+        hidden_dense_layers_activation: Activation factory, called once per
+          hidden dense layer; ``True`` for ReLU, ``False`` for no activation.
         hidden_dense_layers_kwargs: Optional keyword arguments for dense layers.
         output_size: Output size of the output layer, or ``None`` to disable
           the output layer.
-        output_layer_activation: Optional activation after the output layer.
+        output_layer_activation: Activation factory for the output layer, or
+          ``False`` for no activation.
         output_layer_kwargs: Optional keyword arguments for the output layer.
         dropout: Dropout probability after each hidden layer; ``0`` disables
           dropout.
@@ -129,14 +132,14 @@ class ConvNet(nn.Module):
         hidden_conv_layers_channels_mult: Sequence[int] | None = None,
         hidden_conv_layers_kernels: Sequence[int] = (3, 3, 3),
         hidden_conv_layers_strides: Sequence[int] | None = None,
-        hidden_conv_layers_activation: nn.Module | bool = True,
+        hidden_conv_layers_activation: ActivationFactory | bool = True,
         hidden_conv_layers_kwargs: dict[str, Any] | None = None,
         pool_conv_output_size: int | None = None,
         hidden_dense_layers_sizes: Sequence[int] = (),
-        hidden_dense_layers_activation: nn.Module | bool = True,
+        hidden_dense_layers_activation: ActivationFactory | bool = True,
         hidden_dense_layers_kwargs: dict[str, Any] | None = None,
         output_size: int | None = None,
-        output_layer_activation: nn.Module | None = None,
+        output_layer_activation: ActivationFactory | bool = False,
         output_layer_kwargs: dict[str, Any] | None = None,
         dropout: float = 0.0,
         enable_spectral_norm: bool = False,
@@ -156,22 +159,22 @@ class ConvNet(nn.Module):
         hidden_dense_layers_kwargs = dict(hidden_dense_layers_kwargs or {})
         output_layer_kwargs = dict(output_layer_kwargs or {})
 
-        def resolve_activation(activation: nn.Module | bool) -> nn.Module | None:
-            # map `True` to ReLU and `False` to no activation
-            if isinstance(activation, bool):
-                return nn.ReLU() if activation else None
-            return activation
+        # resolve activations; `nn.Identity` stands in for no activation
+        conv_activation = resolve_activation(
+            hidden_conv_layers_activation, nn.ReLU, "hidden_conv_layers_activation"
+        )
+        dense_activation = resolve_activation(
+            hidden_dense_layers_activation, nn.ReLU, "hidden_dense_layers_activation"
+        )
+        output_activation = resolve_activation(
+            output_layer_activation, None, "output_layer_activation"
+        )
+        conv_activation = conv_activation or nn.Identity
+        dense_activation = dense_activation or nn.Identity
 
         # set from arguments
         self.input_channels = input_channels
         self.input_length = input_length
-        self.hidden_conv_layers_activation = resolve_activation(
-            hidden_conv_layers_activation
-        )
-        self.hidden_dense_layers_activation = resolve_activation(
-            hidden_dense_layers_activation
-        )
-        self.output_layer_activation = output_layer_activation
         self.dropout = nn.Dropout(dropout) if 0 < dropout else None
         self.enable_spectral_norm = enable_spectral_norm
 
@@ -212,6 +215,7 @@ class ConvNet(nn.Module):
         # create hidden convolutional layers
         in_channels = input_channels
         self.hidden_conv_layers = nn.ModuleList()
+        self.hidden_conv_activations = nn.ModuleList()
         for out_channels, kernel_size, stride in zip(
             hidden_conv_layers_channels,
             hidden_conv_layers_kernels,
@@ -228,6 +232,7 @@ class ConvNet(nn.Module):
             if enable_spectral_norm:
                 layer = set_spectral_norm(layer)
             self.hidden_conv_layers.append(layer)
+            self.hidden_conv_activations.append(conv_activation())
             in_channels = out_channels
         self.conv_output_channels = in_channels
 
@@ -269,12 +274,14 @@ class ConvNet(nn.Module):
 
         # create hidden dense layers
         self.hidden_dense_layers = nn.ModuleList()
+        self.hidden_dense_activations = nn.ModuleList()
         for layer_size in hidden_dense_layers_sizes:
             assert in_size is not None
             layer = nn.Linear(in_size, layer_size, **hidden_dense_layers_kwargs)
             if enable_spectral_norm:
                 layer = set_spectral_norm(layer)
             self.hidden_dense_layers.append(layer)
+            self.hidden_dense_activations.append(dense_activation())
             in_size = layer_size
 
         # create output layer
@@ -286,6 +293,7 @@ class ConvNet(nn.Module):
             self.output_layer = output_layer
         else:
             self.output_layer = None
+        self.output_layer_activation = (output_activation or nn.Identity)()
 
         # initialize parameters
         self.init_parameters()
@@ -307,10 +315,10 @@ class ConvNet(nn.Module):
         )
         h = x
         # apply hidden convolutional layers
-        for layer in self.hidden_conv_layers:
-            h = cast(nn.Module, layer)(h)
-            if self.hidden_conv_layers_activation is not None:
-                h = self.hidden_conv_layers_activation(h)
+        for layer, activation in zip(
+            self.hidden_conv_layers, self.hidden_conv_activations, strict=True
+        ):
+            h = activation(layer(h))
             if self.dropout is not None:
                 h = self.dropout(h)
         # apply pooling layer
@@ -318,17 +326,15 @@ class ConvNet(nn.Module):
             h = self.pool(h)
         h = torch.flatten(h, 1)
         # apply hidden dense layers
-        for layer in self.hidden_dense_layers:
-            h = cast(nn.Module, layer)(h)
-            if self.hidden_dense_layers_activation is not None:
-                h = self.hidden_dense_layers_activation(h)
+        for layer, activation in zip(
+            self.hidden_dense_layers, self.hidden_dense_activations, strict=True
+        ):
+            h = activation(layer(h))
             if self.dropout is not None:
                 h = self.dropout(h)
         # apply output layer
         if self.output_layer is not None:
-            y = self.output_layer(h)
-            if self.output_layer_activation is not None:
-                y = self.output_layer_activation(y)
+            y = self.output_layer_activation(self.output_layer(h))
         else:
             y = h
         return y
@@ -366,13 +372,15 @@ class ConvNet(nn.Module):
     def init_parameters(self) -> None:
         """Initialize trainable parameters with the gains of their activations."""
         # initialize hidden convolutional layers
-        gain = get_gain(self.hidden_conv_layers_activation, default="conv1d")
-        for layer in self.hidden_conv_layers:
-            set_init_parameters(layer, gain)
+        for layer, activation in zip(
+            self.hidden_conv_layers, self.hidden_conv_activations, strict=True
+        ):
+            set_init_parameters(layer, get_gain(activation, default="conv1d"))
         # initialize hidden dense layers
-        gain = get_gain(self.hidden_dense_layers_activation, default="linear")
-        for layer in self.hidden_dense_layers:
-            set_init_parameters(layer, gain)
+        for layer, activation in zip(
+            self.hidden_dense_layers, self.hidden_dense_activations, strict=True
+        ):
+            set_init_parameters(layer, get_gain(activation, default="linear"))
         # initialize output layer
         gain = get_gain(self.output_layer_activation, default="linear")
         if self.output_layer is not None:
@@ -418,6 +426,21 @@ class ConvResNet(nn.Module):
         self.input_length = input_length
         self.conv_resnet_params = dict(conv_resnet_params or {})
         self.mlp_resnet_params = dict(mlp_resnet_params or {})
+
+        # reject unknown keys, which would be silently ignored
+        valid_keys = {
+            "channels_mult",
+            "kernels",
+            "dropout",
+            "enable_spectral_norm",
+            "block_kwargs",
+        }
+        unknown_keys = set(self.conv_resnet_params) - valid_keys
+        if unknown_keys:
+            raise ValueError(
+                f"invalid keys in conv_resnet_params: {sorted(unknown_keys)}; "
+                f"valid keys: {sorted(valid_keys)}"
+            )
 
         # set default convolution parameters
         self.conv_resnet_params.setdefault("channels_mult", [8, 16, 32])
@@ -650,7 +673,8 @@ class UNetDownsample(nn.Module):
         input_channels: Channels in the input tensor.
         output_channels: Channels in the output tensor.
         kernel_size: Convolution kernel size.
-        activation: Optional activation module after convolution.
+        activation: Activation factory after convolution, or ``False`` for no
+            activation.
         dropout: Optional dropout module after activation.
         scale_factor: Downsampling factor mapped to convolution stride.
         **layer_kwargs: Additional keyword arguments for ``nn.Conv1d``.
@@ -661,7 +685,7 @@ class UNetDownsample(nn.Module):
         input_channels: int,
         output_channels: int,
         kernel_size: int,
-        activation: nn.Module | None = None,
+        activation: ActivationFactory | bool = False,
         dropout: nn.Module | None = None,
         scale_factor: int = 2,
         **layer_kwargs: Any,
@@ -682,8 +706,9 @@ class UNetDownsample(nn.Module):
             kernel_size,
             **self.layer_kwargs,
         )
-        if activation is not None:
-            block["activation"] = activation
+        activation_factory = resolve_activation(activation, None)
+        if activation_factory is not None:
+            block["activation"] = activation_factory()
         if dropout is not None:
             block["dropout"] = dropout
         self.block = nn.Sequential(block)
@@ -717,7 +742,8 @@ class UNetUpsample(nn.Module):
         input_channels: Channels in the input tensor.
         output_channels: Channels in the output tensor.
         kernel_size: Convolution kernel size.
-        activation: Optional activation module after convolution.
+        activation: Activation factory after convolution, or ``False`` for no
+            activation.
         dropout: Optional dropout module after activation.
         scale_factor: Upsampling factor used in interpolation.
         interp_mode: Interpolation mode passed to ``torch.nn.functional.interpolate``.
@@ -733,7 +759,7 @@ class UNetUpsample(nn.Module):
         input_channels: int,
         output_channels: int,
         kernel_size: int,
-        activation: nn.Module | None = None,
+        activation: ActivationFactory | bool = False,
         dropout: nn.Module | None = None,
         scale_factor: int = 2,
         interp_mode: str = "nearest-exact",
@@ -756,8 +782,9 @@ class UNetUpsample(nn.Module):
             kernel_size,
             **self.layer_kwargs,
         )
-        if activation is not None:
-            block["activation"] = activation
+        activation_factory = resolve_activation(activation, None)
+        if activation_factory is not None:
+            block["activation"] = activation_factory()
         if dropout is not None:
             block["dropout"] = dropout
         self.block = nn.Sequential(block)
@@ -913,7 +940,7 @@ class UniversalMultiLevelBlock(nn.Module):
           to drop the normalization and the 1x1 convolution after it.
         normalization_channels: Channels of the normalization; defaults to
           ``input_channels``. Requires normalization.
-        activation: Activation module; ``True`` for GELU, ``False`` to drop the
+        activation: Activation factory; ``True`` for GELU, ``False`` to drop the
           activation and the 1x1 convolution after it.
         activation_channels: Channels of the activation; defaults to four times
           the channels of the preceding layer. Requires activation.
@@ -953,7 +980,7 @@ class UniversalMultiLevelBlock(nn.Module):
         kernel_size: int,
         normalization: NormalizationFactory | bool = True,
         normalization_channels: int | None = None,
-        activation: nn.Module | bool = True,
+        activation: ActivationFactory | bool = True,
         activation_channels: int | None = None,
         output_channels: int | None = None,
         dropout: float = 0.0,
@@ -1033,16 +1060,14 @@ class UniversalMultiLevelBlock(nn.Module):
                 normalization_channels = input_channels
 
         # resolve activation
-        if activation is False:
+        activation_factory = resolve_activation(activation, nn.GELU)
+        if activation_factory is None:
             if activation_channels is not None:
                 raise ValueError(
                     f"invalid args: {activation_channels=} requires activation"
                 )
-        else:
-            if activation is True:
-                activation = nn.GELU()
-            if activation_channels is None:
-                activation_channels = 4 * (normalization_channels or input_channels)
+        elif activation_channels is None:
+            activation_channels = 4 * (normalization_channels or input_channels)
 
         # create main branch
         block = OrderedDict()
@@ -1055,11 +1080,11 @@ class UniversalMultiLevelBlock(nn.Module):
             next_channels = activation_channels or self.output_channels
             block["conv_1"] = conv(channels, next_channels, 1)
             channels = next_channels
-        if activation is not False:
-            block["activation"] = activation
+        if activation_factory is not None:
+            block["activation"] = activation_factory()
         if 0 < dropout:
             block["dropout"] = nn.Dropout(dropout)
-        if activation is not False:
+        if activation_factory is not None:
             block["conv_2"] = conv(channels, self.output_channels, 1)
         if enable_spectral_norm:
             for name in list(block):
@@ -1357,7 +1382,7 @@ class ConvNeXtBlock(UniversalMultiLevelBlock):
         conv_kwargs = {"groups": input_channels, "padding_mode": "zeros"}
         conv_kwargs.update(block_kwargs.pop("conv_kwargs", None) or {})
         block_kwargs.setdefault("normalization", ChannelLayerNorm)
-        block_kwargs.setdefault("activation", nn.GELU())
+        block_kwargs.setdefault("activation", nn.GELU)
         super().__init__(
             input_channels,
             kernel_size,

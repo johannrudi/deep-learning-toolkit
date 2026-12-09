@@ -548,12 +548,17 @@ def test_efficientnet_variant_forward_shape_and_block_count(
     assert len(net.blocks) == expected_blocks
 
 
+# Stem and head of the small network; frozen, so sharing them as defaults is safe
+SMALL_STEM = StemConfig(channels=8)
+SMALL_HEAD = HeadConfig(channels=64)
+
+
 def _small_scalable_net(
     input_channels: int = 3,
     input_length: int | None = 64,
     num_classes: int = 5,
-    stem: StemConfig | None = StemConfig(channels=8),
-    head: HeadConfig | None = HeadConfig(channels=64),
+    stem: StemConfig | None = SMALL_STEM,
+    head: HeadConfig | None = SMALL_HEAD,
     style: NetStyle = NET_BASELINE,
 ) -> ScalableEfficientNet1D:
     """Build a two-stage network whose channel counts survive width scaling.

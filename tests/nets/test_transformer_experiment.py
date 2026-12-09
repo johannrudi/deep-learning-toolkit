@@ -22,7 +22,7 @@ def _build_model() -> Transformer1d0dModel:
         n_encoder_layers=2,
         n_decoder_layers=2,
         feedforward_size=128,
-        transformer_activation=nn.GELU(),
+        transformer_activation=nn.GELU,
     )
 
 

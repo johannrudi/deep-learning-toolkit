@@ -19,7 +19,6 @@ from dlk.nets.spectral_norm import get_spectral_norm
 # --------------------------------------
 
 TensorTransform = Callable[[torch.Tensor], torch.Tensor]
-Activation = TensorTransform | nn.Module
 Nonlinearity = Literal[
     "linear",
     "conv1d",
@@ -42,6 +41,7 @@ ConvFactory = Callable[[int, int], nn.Module]
 LinearFactory = Callable[[int, int], nn.Module]
 SampleFactory = Callable[[int, int, int], nn.Module]
 NormalizationFactory = Callable[[int], nn.Module]
+ActivationFactory = Callable[[], nn.Module]
 
 
 class WeightedLayer(Protocol):
@@ -69,6 +69,46 @@ WEIGHTED_LAYER_COMPATIBLE_TYPES = (
 )
 
 # --------------------------------------
+
+
+def resolve_activation(
+    activation: ActivationFactory | bool,
+    default: ActivationFactory | None,
+    name: str = "activation",
+) -> ActivationFactory | None:
+    """Resolve an activation argument into a factory or `None`.
+
+    Each layer calls the factory to get its own module, so layers never share
+    the parameters of a trainable activation such as `nn.PReLU`.
+
+    Args:
+        activation: Activation factory, e.g. `nn.ReLU`; `True` for `default`,
+            `False` for no activation.
+        default: Factory that `True` maps to, or `None` if `True` is invalid.
+        name: Argument name used in error messages.
+
+    Returns:
+        The activation factory, or `None` for no activation.
+
+    Raises:
+        TypeError: If `activation` is a module instance or not callable.
+        ValueError: If `activation` is `True` and there is no `default`.
+    """
+    if isinstance(activation, bool):
+        if not activation:
+            return None
+        if default is None:
+            raise ValueError(
+                f"invalid arg: {name}=True has no default; pass a factory such as "
+                "nn.ReLU, or False"
+            )
+        return default
+    if isinstance(activation, nn.Module) or not callable(activation):
+        raise TypeError(
+            f"invalid arg: {name} must be a factory such as nn.ReLU or a bool, "
+            f"got {activation!r}"
+        )
+    return activation
 
 
 def _resolve_nonlinearity(

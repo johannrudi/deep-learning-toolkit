@@ -4,6 +4,7 @@
 
 """Define multilayer perceptron architectures, including residual and attention-based variants."""
 
+import itertools
 from collections import OrderedDict
 from collections.abc import Sequence
 from typing import Any, cast
@@ -14,8 +15,10 @@ from torch.nn.utils import parametrize
 from torch.nn.utils.parametrizations import spectral_norm
 
 from dlk.nets.utils import (
+    ActivationFactory,
     NormalizationFactory,
     get_gain,
+    resolve_activation,
     set_init_parameters,
     set_zero_parameters,
 )
@@ -25,19 +28,53 @@ from dlk.nets.utils import (
 # --------------------------------------
 
 
+def _append_activation(
+    layer: nn.Module, activation: ActivationFactory | None
+) -> nn.Module:
+    # follow `layer` with a new activation, or return it unchanged without one
+    if activation is None:
+        return layer
+    return nn.Sequential(OrderedDict([("layer", layer), ("activation", activation())]))
+
+
+def _build_hidden_blocks(
+    hidden_layers_sizes: Sequence[int],
+    hidden_input_sizes: Sequence[int],
+    activation: ActivationFactory | None,
+    dropout: float | bool,
+    linear_kwargs: dict[str, Any],
+) -> nn.Sequential:
+    # chain blocks of linear layer, activation, and dropout between hidden sizes
+    blocks: list[nn.Sequential] = []
+    for (in_size, out_size), extra_size in zip(
+        itertools.pairwise(hidden_layers_sizes), hidden_input_sizes, strict=False
+    ):
+        block = OrderedDict()
+        block["layer"] = nn.Linear(in_size + extra_size, out_size, **linear_kwargs)
+        if activation is not None:
+            block["activation"] = activation()
+        if dropout:
+            block["dropout"] = nn.Dropout(dropout)
+        blocks.append(nn.Sequential(block))
+    return nn.Sequential(*blocks)
+
+
 class MLPNet(nn.Module):
     """Build a multilayer perceptron with optional activations and dropout.
 
     Args:
         input_size: Length of flattened input vectors.
         output_size: Length of output vectors.
-        input_layer_activation: Optional activation after the input layer.
+        input_layer_activation: Activation factory after the input layer, or
+            ``False`` for no activation.
         input_layer_kwargs: Optional keyword arguments passed to input ``nn.Linear``.
         hidden_layers_sizes: Width of each hidden layer.
-        hidden_layers_activation: Optional activation for hidden layers.
+        hidden_layers_activation: Activation factory, called once per hidden
+            layer; ``True`` for ReLU, ``False`` for no activation.
         hidden_layers_kwargs: Optional keyword arguments passed to hidden ``nn.Linear``.
         use_dropout: Dropout probability for hidden layers, or ``False`` to disable.
-        output_layer_activation: Optional activation after the output layer.
+        output_layer_activation: Activation factory after the output layer, or
+            ``False`` for no activation.
         output_layer_kwargs: Optional keyword arguments passed to output ``nn.Linear``.
     """
 
@@ -45,13 +82,13 @@ class MLPNet(nn.Module):
         self,
         input_size: int,
         output_size: int,
-        input_layer_activation: nn.Module | None = None,
+        input_layer_activation: ActivationFactory | bool = False,
         input_layer_kwargs: dict[str, Any] | None = None,
         hidden_layers_sizes: Sequence[int] = (32, 32, 32, 32),
-        hidden_layers_activation: nn.Module | None = nn.ReLU(),
+        hidden_layers_activation: ActivationFactory | bool = True,
         hidden_layers_kwargs: dict[str, Any] | None = None,
         use_dropout: float | bool = False,
-        output_layer_activation: nn.Module | None = None,
+        output_layer_activation: ActivationFactory | bool = False,
         output_layer_kwargs: dict[str, Any] | None = None,
     ) -> None:
         super().__init__()
@@ -64,37 +101,35 @@ class MLPNet(nn.Module):
         # check arguments
         assert 0 < len(hidden_layers_sizes), hidden_layers_sizes
 
+        # resolve activations
+        input_activation = resolve_activation(
+            input_layer_activation, None, "input_layer_activation"
+        )
+        hidden_activation = resolve_activation(
+            hidden_layers_activation, nn.ReLU, "hidden_layers_activation"
+        )
+        output_activation = resolve_activation(
+            output_layer_activation, None, "output_layer_activation"
+        )
+
         # create input layer
         self.input_size = input_size
         self.output_size = output_size
         layer = nn.Linear(input_size, hidden_layers_sizes[0], **input_layer_kwargs)
-        if input_layer_activation is not None:
-            self.input_layer = nn.Sequential(
-                OrderedDict([("layer", layer), ("activation", input_layer_activation)])
-            )
-        else:
-            self.input_layer = layer
+        self.input_layer = _append_activation(layer, input_activation)
 
         # create hidden layers
-        blocks: list[nn.Sequential] = []
-        for in_size, out_size in zip(hidden_layers_sizes[:-1], hidden_layers_sizes[1:]):
-            block = OrderedDict()
-            block["layer"] = nn.Linear(in_size, out_size, **hidden_layers_kwargs)
-            if hidden_layers_activation is not None:
-                block["activation"] = hidden_layers_activation
-            if use_dropout:
-                block["dropout"] = nn.Dropout(use_dropout)
-            blocks.append(nn.Sequential(block))
-        self.hidden_blocks = nn.Sequential(*blocks)
+        self.hidden_blocks = _build_hidden_blocks(
+            hidden_layers_sizes,
+            [0] * len(hidden_layers_sizes),
+            hidden_activation,
+            use_dropout,
+            hidden_layers_kwargs,
+        )
 
         # create output layer
         layer = nn.Linear(hidden_layers_sizes[-1], output_size, **output_layer_kwargs)
-        if output_layer_activation is not None:
-            self.output_layer = nn.Sequential(
-                OrderedDict([("layer", layer), ("activation", output_layer_activation)])
-            )
-        else:
-            self.output_layer = layer
+        self.output_layer = _append_activation(layer, output_activation)
 
         # initialize parameters
         self.init_parameters()
@@ -171,14 +206,17 @@ class MLPNet_MultIn(MLPNet):
     Args:
         input_size: Total size of flattened input vectors after concatenation.
         output_size: Length of output vectors.
-        input_layer_activation: Optional activation after the input layer.
+        input_layer_activation: Activation factory after the input layer, or
+            ``False`` for no activation.
         input_layer_kwargs: Optional keyword arguments passed to input ``nn.Linear``.
         hidden_input_sizes: Extra features concatenated before each hidden block.
         hidden_layers_sizes: Width of each hidden layer.
-        hidden_layers_activation: Optional activation for hidden layers.
+        hidden_layers_activation: Activation factory, called once per hidden
+            layer; ``True`` for ReLU, ``False`` for no activation.
         hidden_layers_kwargs: Optional keyword arguments passed to hidden ``nn.Linear``.
         use_dropout: Dropout probability for hidden layers, or ``False`` to disable.
-        output_layer_activation: Optional activation after the output layer.
+        output_layer_activation: Activation factory after the output layer, or
+            ``False`` for no activation.
         output_layer_kwargs: Optional keyword arguments passed to output ``nn.Linear``.
     """
 
@@ -186,14 +224,14 @@ class MLPNet_MultIn(MLPNet):
         self,
         input_size: int,
         output_size: int,
-        input_layer_activation: nn.Module | None = None,
+        input_layer_activation: ActivationFactory | bool = False,
         input_layer_kwargs: dict[str, Any] | None = None,
         hidden_input_sizes: Sequence[int] | None = None,
         hidden_layers_sizes: Sequence[int] = (32, 32, 32, 32),
-        hidden_layers_activation: nn.Module | None = nn.ReLU(),
+        hidden_layers_activation: ActivationFactory | bool = True,
         hidden_layers_kwargs: dict[str, Any] | None = None,
         use_dropout: float | bool = False,
-        output_layer_activation: nn.Module | None = None,
+        output_layer_activation: ActivationFactory | bool = False,
         output_layer_kwargs: dict[str, Any] | None = None,
     ) -> None:
         # set default layer kwargs
@@ -229,19 +267,15 @@ class MLPNet_MultIn(MLPNet):
         )
 
         # create hidden layer with additional input sizes
-        blocks: list[nn.Sequential] = []
-        for k, (in_size, out_size) in enumerate(
-            zip(hidden_layers_sizes[:-1], hidden_layers_sizes[1:])
-        ):
-            in_size += hidden_input_sizes[k]
-            block = OrderedDict()
-            block["layer"] = nn.Linear(in_size, out_size, **hidden_layers_kwargs)
-            if hidden_layers_activation is not None:
-                block["activation"] = hidden_layers_activation
-            if use_dropout:
-                block["dropout"] = nn.Dropout(use_dropout)
-            blocks.append(nn.Sequential(block))
-        self.hidden_blocks = nn.Sequential(*blocks)
+        self.hidden_blocks = _build_hidden_blocks(
+            hidden_layers_sizes,
+            hidden_input_sizes,
+            resolve_activation(
+                hidden_layers_activation, nn.ReLU, "hidden_layers_activation"
+            ),
+            use_dropout,
+            hidden_layers_kwargs,
+        )
 
         # initialize parameters
         self.init_parameters()
@@ -345,7 +379,8 @@ class AttentionBlock(nn.Module):
         attention_layer_n_heads: Number of heads in self-attention.
         output_embedding_size: Output embedding dimension; defaults to ``embedding_size``.
         activation_layer_size: Width of the feed-forward hidden layer.
-        activation: Activation used in the feed-forward layer.
+        activation: Activation factory for the feed-forward layer; ``True`` for
+            ReLU, ``False`` for no activation.
         block_kwargs: Optional keyword arguments passed to ``nn.Linear`` layers.
         dropout: Dropout probability used in the feed-forward path.
         enable_spectral_norm: Whether to wrap linear layers with spectral normalization.
@@ -357,7 +392,7 @@ class AttentionBlock(nn.Module):
         attention_layer_n_heads: int,
         output_embedding_size: int | None = None,
         activation_layer_size: int = 128,
-        activation: nn.Module | None = nn.ReLU(),
+        activation: ActivationFactory | bool = True,
         block_kwargs: dict[str, Any] | None = None,
         dropout: float = 0.0,
         enable_spectral_norm: bool = False,
@@ -385,7 +420,9 @@ class AttentionBlock(nn.Module):
         block = OrderedDict()
         block["normalization"] = nn.LayerNorm(in_size)
         block["linear_0"] = nn.Linear(in_size, al_size, **block_kwargs)
-        block["activation"] = activation
+        activation_factory = resolve_activation(activation, nn.ReLU)
+        if activation_factory is not None:
+            block["activation"] = activation_factory()
         if 0 < dropout:
             block["dropout"] = nn.Dropout(dropout)
         block["linear_1"] = nn.Linear(al_size, out_size, **block_kwargs)
@@ -455,7 +492,7 @@ class AttentionBlock(nn.Module):
         """
         set_init_parameters(
             self.attention_block.linear_0,
-            get_gain(self.attention_block.activation),
+            get_gain(getattr(self.attention_block, "activation", None)),
         )
         set_init_parameters(self.attention_block.linear_1, get_gain(None))
         if self.skip_connection is not None:
@@ -490,7 +527,7 @@ class ResidualBlock(nn.Module):
             the linear layer after it.
         normalization_size: Size of the normalization; defaults to
             ``input_size``. Requires normalization.
-        activation: Activation module; ``True`` for GELU, ``False`` to drop the
+        activation: Activation factory; ``True`` for GELU, ``False`` to drop the
             activation and the linear layer after it.
         activation_size: Size of the activation; defaults to four times
             ``normalization_size``, or four times ``input_size`` without
@@ -522,7 +559,7 @@ class ResidualBlock(nn.Module):
         *,
         normalization: NormalizationFactory | bool = True,
         normalization_size: int | None = None,
-        activation: nn.Module | bool = True,
+        activation: ActivationFactory | bool = True,
         activation_size: int | None = None,
         dropout: float = 0.0,
         skip_connection: bool = True,
@@ -563,16 +600,14 @@ class ResidualBlock(nn.Module):
                 normalization_size = input_size
 
         # resolve activation
-        if activation is False:
+        activation_factory = resolve_activation(activation, nn.GELU)
+        if activation_factory is None:
             if activation_size is not None:
                 raise ValueError(
                     f"invalid args: {activation_size=} requires activation"
                 )
-        else:
-            if activation is True:
-                activation = nn.GELU()
-            if activation_size is None:
-                activation_size = 4 * (normalization_size or input_size)
+        elif activation_size is None:
+            activation_size = 4 * (normalization_size or input_size)
 
         # create main branch
         block = OrderedDict()
@@ -583,11 +618,11 @@ class ResidualBlock(nn.Module):
             next_size = activation_size or self.output_size
             block["linear_1"] = nn.Linear(size, next_size, **self.linear_kwargs)
             size = next_size
-        if activation is not False:
-            block["activation"] = activation
+        if activation_factory is not None:
+            block["activation"] = activation_factory()
         if 0 < dropout:
             block["dropout"] = nn.Dropout(dropout)
-        if activation is not False:
+        if activation_factory is not None:
             block["linear_2"] = nn.Linear(size, self.output_size, **self.linear_kwargs)
         if enable_spectral_norm:
             for name in list(block):
@@ -704,17 +739,19 @@ class MLPResNet(nn.Module):
         input_size: Input feature size, or ``(input_size, input_layer_out_size)``.
         output_size: Length of output vectors.
         embedding_size: Number of embeddings used across residual stages.
-        input_layer_activation: Optional activation after the input layer.
+        input_layer_activation: Activation factory after the input layer, or
+            ``False`` for no activation.
         input_layer_kwargs: Optional keyword arguments passed to input ``nn.Linear``.
         attention_blocks_n_heads: Number of attention heads per residual stage.
         attention_blocks_activation_size: Feed-forward hidden width inside attention blocks.
-        attention_blocks_activation: Activation in attention feed-forward layers.
+        attention_blocks_activation: Activation factory of the attention
+            feed-forward layers; ``True`` for GELU, ``False`` for no activation.
         attention_blocks_kwargs: Optional keyword arguments for attention block linears.
         residual_blocks_sizes: Per-block sizes ``(in_size, norm_size, act_size, [out_size])``,
             passed to `ResidualBlock` as ``input_size``, ``normalization_size``,
             ``activation_size``, and ``output_size``; ``out_size`` defaults to
             ``in_size``.
-        residual_blocks_activation: Activation module of the residual blocks;
+        residual_blocks_activation: Activation factory of the residual blocks;
             ``True`` for GELU, ``False`` to drop the activation and the linear
             layer after it.
         residual_blocks_skip_scale: Factor that scales the sum of the skip and
@@ -726,7 +763,8 @@ class MLPResNet(nn.Module):
         enable_spectral_norm: Whether to wrap every linear layer, including input,
             embedding, and output layers, with spectral normalization; attention
             projections inside ``nn.MultiheadAttention`` stay unwrapped.
-        output_layer_activation: Optional activation after the output layer.
+        output_layer_activation: Activation factory after the output layer, or
+            ``False`` for no activation.
         output_layer_kwargs: Optional keyword arguments passed to output ``nn.Linear``.
     """
 
@@ -735,11 +773,11 @@ class MLPResNet(nn.Module):
         input_size: int | tuple[int, int],
         output_size: int,
         embedding_size: int = 1,
-        input_layer_activation: nn.Module | None = None,
+        input_layer_activation: ActivationFactory | bool = False,
         input_layer_kwargs: dict[str, Any] | None = None,
         attention_blocks_n_heads: Sequence[int] | None = None,
         attention_blocks_activation_size: int = 128,
-        attention_blocks_activation: nn.Module | None = nn.GELU(),
+        attention_blocks_activation: ActivationFactory | bool = True,
         attention_blocks_kwargs: dict[str, Any] | None = None,
         residual_blocks_sizes: Sequence[Sequence[int]] = (
             (32, 32, 128, 32),
@@ -747,12 +785,12 @@ class MLPResNet(nn.Module):
             (32, 32, 128, 32),
             (32, 32, 128, 32),
         ),
-        residual_blocks_activation: nn.Module | bool = True,
+        residual_blocks_activation: ActivationFactory | bool = True,
         residual_blocks_skip_scale: float = 1.0,
         residual_blocks_kwargs: dict[str, Any] | None = None,
         dropout: float = 0.0,
         enable_spectral_norm: bool = False,
-        output_layer_activation: nn.Module | None = None,
+        output_layer_activation: ActivationFactory | bool = False,
         output_layer_kwargs: dict[str, Any] | None = None,
     ) -> None:
         super().__init__()
@@ -778,6 +816,17 @@ class MLPResNet(nn.Module):
             attention_blocks_n_heads = list(attention_blocks_n_heads)
         assert len(attention_blocks_n_heads) == len(residual_blocks_sizes)
 
+        # resolve activations; the blocks resolve their own
+        input_activation = resolve_activation(
+            input_layer_activation, None, "input_layer_activation"
+        )
+        attention_activation = resolve_activation(
+            attention_blocks_activation, nn.GELU, "attention_blocks_activation"
+        )
+        output_activation = resolve_activation(
+            output_layer_activation, None, "output_layer_activation"
+        )
+
         # create input layer
         if isinstance(input_size, tuple):
             assert len(input_size) == 2, input_size
@@ -790,12 +839,7 @@ class MLPResNet(nn.Module):
         layer = nn.Linear(self.input_size, out_size_, **input_layer_kwargs)
         if enable_spectral_norm:
             layer = spectral_norm(layer)
-        if input_layer_activation is not None:
-            self.input_layer = nn.Sequential(
-                OrderedDict([("layer", layer), ("activation", input_layer_activation)])
-            )
-        else:
-            self.input_layer = layer
+        self.input_layer = _append_activation(layer, input_activation)
         if 1 < embedding_size:
             self.input_embedding_layer = nn.Linear(
                 1, embedding_size, **input_layer_kwargs
@@ -819,7 +863,7 @@ class MLPResNet(nn.Module):
                         embedding_size,
                         attention_blocks_n_heads[i],
                         activation_layer_size=attention_blocks_activation_size,
-                        activation=attention_blocks_activation,
+                        activation=attention_activation or False,
                         block_kwargs=attention_blocks_kwargs,
                         dropout=dropout,
                         enable_spectral_norm=enable_spectral_norm,
@@ -853,12 +897,7 @@ class MLPResNet(nn.Module):
         layer = nn.Linear(in_size_, output_size, **output_layer_kwargs)
         if enable_spectral_norm:
             layer = spectral_norm(layer)
-        if output_layer_activation is not None:
-            self.output_layer = nn.Sequential(
-                OrderedDict([("layer", layer), ("activation", output_layer_activation)])
-            )
-        else:
-            self.output_layer = layer
+        self.output_layer = _append_activation(layer, output_activation)
 
         # initialize parameters
         self.init_parameters()

@@ -15,10 +15,12 @@ from torch import nn
 import dlk.nets.conv1d
 import dlk.nets.conv2d
 from dlk.nets.utils import (
+    ActivationFactory,
     ConvFactory,
     ModuleFactory,
     NormalizationFactory,
     SampleFactory,
+    resolve_activation,
 )
 
 # --------------------------------------
@@ -30,7 +32,7 @@ def _create_level_blocks(
     input_channels_all: Sequence[int],
     output_channels_all: Sequence[int],
     kernel_size: int,
-    activation: nn.Module | None = None,
+    activation: ActivationFactory | bool = False,
     dropout: nn.Module | None = None,
     with_LevelBlock: ModuleFactory | None = None,
     with_Normalization: NormalizationFactory | None = None,
@@ -42,7 +44,8 @@ def _create_level_blocks(
         input_channels_all: Input channels for each block in the level.
         output_channels_all: Output channels for each block in the level.
         kernel_size: Kernel size used by each block.
-        activation: Activation module applied in each block.
+        activation: Activation factory passed to each block, or `False` for no
+            activation.
         dropout: Dropout module applied in each block.
         with_LevelBlock: Factory that creates one convolutional block.
         with_Normalization: Factory that creates normalization modules.
@@ -125,8 +128,10 @@ class UNetXd_2025(nn.Module):
         up_levels_conv_kwargs: Extra keyword arguments for up path blocks.
         output_conv_kernels: Kernel size used in the output block.
         output_conv_kwargs: Extra keyword arguments for the output block.
-        hidden_layers_activation: Activation used for hidden blocks.
-        output_activation: Activation used by the output block.
+        hidden_layers_activation: Activation factory of the hidden blocks; `True`
+            for ReLU, `False` for no activation.
+        output_activation: Activation factory of the output block, or `False`
+            for no activation.
         use_dropout: Dropout probability, or False to disable dropout.
         with_Downsample: Factory for downsample layers.
         with_Upsample: Factory for upsample layers.
@@ -151,8 +156,8 @@ class UNetXd_2025(nn.Module):
         up_levels_conv_kwargs: dict[str, Any] | None = None,
         output_conv_kernels: int = 3,
         output_conv_kwargs: dict[str, Any] | None = None,
-        hidden_layers_activation: nn.Module = nn.ReLU(),
-        output_activation: nn.Module | None = None,
+        hidden_layers_activation: ActivationFactory | bool = True,
+        output_activation: ActivationFactory | bool = False,
         use_dropout: float | bool = False,
         # dimension dependent classes
         with_Downsample: ModuleFactory | None = None,
@@ -217,6 +222,16 @@ class UNetXd_2025(nn.Module):
             up_level_kernels = list(up_levels_conv_kernels)
         assert isinstance(coarse_level_conv_kernels, int), type(
             coarse_level_conv_kernels
+        )
+        # resolve activations; blocks take a factory or `False`
+        hidden_layers_activation = (
+            resolve_activation(
+                hidden_layers_activation, nn.ReLU, "hidden_layers_activation"
+            )
+            or False
+        )
+        output_activation = (
+            resolve_activation(output_activation, None, "output_activation") or False
         )
         # set from arguments
         self.input_channels = input_channels

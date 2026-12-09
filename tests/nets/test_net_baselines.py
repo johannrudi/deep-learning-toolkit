@@ -107,7 +107,6 @@ def _build_convresnet() -> Case:
         conv_resnet_params={
             "channels_mult": [2, 4],
             "kernels": [3, 3],
-            "conv_kwargs": {"activation": nn.ReLU()},
         },
         mlp_resnet_params={
             "input_size": 4 * 4,

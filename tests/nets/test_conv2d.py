@@ -60,7 +60,7 @@ def test_downsample_forward_output_shape() -> None:
 
 def test_level_block_forward_output_shape() -> None:
     """Validate output shape for ``LevelBlock``."""
-    layer = LevelBlock(1, 1, 3, activation=nn.ReLU())
+    layer = LevelBlock(1, 1, 3, activation=nn.ReLU)
     row = 8 * [1.0]
     x = torch.tensor([[[row for _ in range(8)]]])
 
