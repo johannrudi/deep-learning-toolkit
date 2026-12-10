@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # AGENTS.md
 
-This codebase changes quickly. Learn the code from the source, the tests, and from the history of plans in `docs/features/`, not from this file. When suggesting changes, aim for clarity and simplicity, not to preserve existing patterns in code; backward compatibility is not a concern.
+This codebase changes quickly. Learn the code from the source, the tests, and from the history of plans in `docs/dev/features/`, not from this file. When suggesting changes, aim for clarity and simplicity, not to preserve existing patterns in code; backward compatibility is not a concern.
 
 ## Commands
 
@@ -45,7 +45,7 @@ This codebase changes quickly. Learn the code from the source, the tests, and fr
 
 ## Licensing
 
-- add an SPDX header to every new file with `uv run --no-sync reuse annotate`; `docs/guides/dev/reuse.md` gives the license per file type and the exceptions
+- add an SPDX header to every new file with `uv run --no-sync reuse annotate`; `docs/dev/guides/reuse.md` gives the license per file type and the exceptions
 
 ## Git
 

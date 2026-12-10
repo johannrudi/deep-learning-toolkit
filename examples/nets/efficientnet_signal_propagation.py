@@ -22,7 +22,7 @@ The networks run in train mode, as at the start of training: `BatchNorm1d` in
 untrained running statistics (mean 0, variance 1) and hardly normalize at all.
 GroupNorm computes the same in both modes. Dropout is off.
 
-See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 4.
+See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 4.
 
 Run it as a script; the figures go to the output directory (default: the
 current directory):

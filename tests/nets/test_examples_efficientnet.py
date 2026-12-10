@@ -6,7 +6,7 @@
 
 Each example is run as a subprocess, the way a reader runs it, with a
 temporary output directory, and must save its figures there. See
-``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 4.
+``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 4.
 """
 
 import pathlib

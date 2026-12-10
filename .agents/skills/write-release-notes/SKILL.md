@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 name: write-release-notes
-description: Write the release notes for a version of the Deep Learning Toolkit as a changelog page in docs/releases/, which also becomes the GitHub release body. Use when the user asks for release notes, a changelog entry, or a summary of what changed in a version, and whenever a release is being prepared following docs/guides/dev/releasing.md.
+description: Write the release notes for a version of the Deep Learning Toolkit as a changelog page in docs/releases/, which also becomes the GitHub release body. Use when the user asks for release notes, a changelog entry, or a summary of what changed in a version, and whenever a release is being prepared following docs/dev/guides/releasing.md.
 ---
 
 # Writing release notes
@@ -25,7 +25,7 @@ A larger model writes a better Summary. It follows the same steps and uses the s
 
 ## When this runs
 
-During a release, after `make version-*` and before the version-bump commit. The file `docs/releases/v<version>.md` is committed together with `pyproject.toml`, `uv.lock`, `CITATION.cff`, and the two index pages step 5 regenerates, so the tagged commit contains its own notes. The guide `docs/guides/dev/releasing.md` contains a step when the present skill is used.
+During a release, after `make version-*` and before the version-bump commit. The file `docs/releases/v<version>.md` is committed together with `pyproject.toml`, `uv.lock`, `CITATION.cff`, and the two index pages step 5 regenerates, so the tagged commit contains its own notes. The guide `docs/dev/guides/releasing.md` contains a step when the present skill is used.
 
 Outside a release, the same skill backfills notes for a tag that already exists. The commit range differs between the two, so step 1 works out which one is running.
 

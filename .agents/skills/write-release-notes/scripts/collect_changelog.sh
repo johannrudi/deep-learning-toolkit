@@ -73,7 +73,7 @@ INDEX_FILE="$RELEASES_DIR/index.md"
 # from $0, so the output does not change with how the script was invoked
 SELF=".agents/skills/write-release-notes/scripts/collect_changelog.sh"
 
-# the copyright holder for the SPDX header; see docs/guides/dev/reuse.md
+# the copyright holder for the SPDX header; see docs/dev/guides/reuse.md
 SPDX_COPYRIGHT="2024-present Johann Rudi <jrudi@vt.edu>"
 # the tag prefix, kept apart from the tag names so that reuse does not read the
 # header written below as this script's own

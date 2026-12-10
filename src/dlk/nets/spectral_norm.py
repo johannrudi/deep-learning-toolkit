@@ -4,7 +4,7 @@
 
 """Provide spectral normalization helpers for weighted layers.
 
-See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md`` (decisions 11
+See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`` (decisions 11
 and 15).
 """
 
@@ -80,7 +80,7 @@ class DepthwiseSpectralNorm(nn.Module):
     (Bernstein's inequality), i.e., at most about 1.24 for $k = 5$ and $n = 64$; stride
     only lowers it.
 
-    See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``, decision 11.
+    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``, decision 11.
 
     Args:
         dft_length: Number of DFT points $n$; at least the kernel size.

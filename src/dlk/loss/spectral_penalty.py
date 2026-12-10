@@ -46,8 +46,8 @@ parameter gradient
 with first-order backward only.
 
 See the implementation plans:
-`docs/features/2026.008__gradient_penalties__1-plan.md`,
-`docs/features/2026.008__gradient_penalties__2-revision.md`.
+`docs/dev/features/2026.008__gradient_penalties__1-plan.md`,
+`docs/dev/features/2026.008__gradient_penalties__2-revision.md`.
 
 References:
     Yoshida, Miyato, "Spectral Norm Regularization for Improving the

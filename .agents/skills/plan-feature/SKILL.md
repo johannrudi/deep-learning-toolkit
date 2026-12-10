@@ -4,12 +4,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
 name: plan-feature
-description: Plan a new feature for this codebase and write the plan as a dated document in docs/features/. Use when the user asks to plan, design, or scope a feature or extension (e.g. "let's plan X", "write a plan for Y", "we will work on extending Z").
+description: Plan a new feature for this codebase and write the plan as a dated document in docs/dev/features/. Use when the user asks to plan, design, or scope a feature or extension (e.g. "let's plan X", "write a plan for Y", "we will work on extending Z").
 ---
 
 # Feature planning workflow
 
-Produce a concise, executable plan document in `docs/features/`.
+Produce a concise, executable plan document in `docs/dev/features/`.
 
 ## Target model tier
 
@@ -35,7 +35,7 @@ Nothing checks the result at the time it is written. The plan's `Base-Commit` le
 
 ## 3. Write the plan document
 
-**Target file**: use the exact filename the user gives, verbatim, even if the date part looks inconsistent. Otherwise follow `docs/features/YYYY.NNN__topic__N-kind.md` (example kinds relevant to this skill are plan and usage). Reserve `N+1` for a companion usage doc.
+**Target file**: use the exact filename the user gives, verbatim, even if the date part looks inconsistent. Otherwise follow `docs/dev/features/YYYY.NNN__topic__N-kind.md` (example kinds relevant to this skill are plan and usage). Reserve `N+1` for a companion usage doc.
 
 **Structure**: (keep it scannable; only the recommended approach, no alternative surveys)
 

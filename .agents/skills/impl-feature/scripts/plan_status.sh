@@ -29,9 +29,9 @@
 # steps ends in "(plan <id> steps N-M).". No drift means the plan's line
 # numbers are valid as written.
 #
-# Example, "plan_status.sh docs/features/2026.008__gradient_penalties__1-plan.md":
+# Example, "plan_status.sh docs/dev/features/2026.008__gradient_penalties__1-plan.md":
 #
-#   plan:        docs/features/2026.008__gradient_penalties__1-plan.md (untracked)
+#   plan:        docs/dev/features/2026.008__gradient_penalties__1-plan.md (untracked)
 #   id:          2026.008
 #   branch:      feature-gp (plan has no Branch field yet)
 #   base:        ebebf8d (approximate: no Base-Commit, last commit before end of 2026-09-24)

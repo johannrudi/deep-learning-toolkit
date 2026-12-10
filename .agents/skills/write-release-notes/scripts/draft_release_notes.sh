@@ -107,7 +107,7 @@ cd "$(git rev-parse --show-toplevel)"
 # one source of truth for which version and range are in play
 eval "$("$script_dir/release_range.sh" --facts "$@")"
 
-# the copyright holder for the SPDX header; see docs/guides/dev/reuse.md
+# the copyright holder for the SPDX header; see docs/dev/guides/reuse.md
 SPDX_COPYRIGHT="2024-present Johann Rudi <jrudi@vt.edu>"
 # the tag prefix, kept apart from the tag names so that reuse does not read the
 # header written below as this script's own

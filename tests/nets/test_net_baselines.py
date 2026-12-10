@@ -5,7 +5,7 @@
 """Freeze the forward output of every composable network in ``src/dlk/nets``.
 
 The networks here are the ones that gain shape accessors when composition lands
-(see ``docs/features/2026.006__compose_nets__1-plan.md``). The accessors are pure
+(see ``docs/dev/features/2026.006__compose_nets__1-plan.md``). The accessors are pure
 readers of values the constructors already receive, and these baselines are the
 evidence that adding them moves no forward output. The file also freezes blocks
 that inherit new constructor flags, such as ``enable_spectral_norm``, to pin that
@@ -167,7 +167,7 @@ def _build_efficientnet(
     """Build a stem-to-head EfficientNet without dropout, and its input.
 
     Dropout and the batch of four serve the train-mode case; see
-    ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 6a.
+    ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 6a.
 
     Args:
         net_cls: EfficientNet variant to build.

@@ -121,7 +121,7 @@ class ConvNet(nn.Module):
     network: each convolution exceeds its normalized kernel matrix by up to a
     factor ``sqrt(kernel_size)``, and pooling to a length above the conv output
     length repeats entries; see Section 1.1 of
-    docs/features/2026.007__conv_spectral_norm__1-plan.md.
+    docs/dev/features/2026.007__conv_spectral_norm__1-plan.md.
     """
 
     def __init__(
@@ -405,8 +405,8 @@ class ConvResNet(nn.Module):
         mlp_resnet_params: Parameters passed to :class:`dlk.nets.mlp.MLPResNet`.
         conv: Convolution layer factory used for 1D blocks.
 
-    Implementation plan: docs/features/2025.005__ConvResNet__1-plan.md
-    Spectral normalization: docs/features/2026.007__conv_spectral_norm__1-plan.md
+    Implementation plan: docs/dev/features/2025.005__ConvResNet__1-plan.md
+    Spectral normalization: docs/dev/features/2026.007__conv_spectral_norm__1-plan.md
     """
 
     def __init__(
@@ -929,7 +929,7 @@ class UniversalMultiLevelBlock(nn.Module):
     Spectral normalization alone does not bound the Lipschitz constant of the
     block, because normalization layers have no bound and ``conv_k`` exceeds its
     normalized kernel matrix by up to a factor ``sqrt(kernel_size)``; see
-    Section 1.1 of docs/features/2026.007__conv_spectral_norm__1-plan.md.
+    Section 1.1 of docs/dev/features/2026.007__conv_spectral_norm__1-plan.md.
 
     Args:
         input_channels: Channels in input tensors; `forward` concatenates

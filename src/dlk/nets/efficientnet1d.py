@@ -18,11 +18,11 @@ This module adapts EfficientNet V1 (`MBConv1D`) and V2
   variants.
 
 For implementation and usage details, see:
-- `docs/features/2026.004__efficient_net__1-explore.md`
-- `docs/features/2026.004__efficient_net__2-plan.md`
-- `docs/features/2026.009__efficientnet_spectral_norm__1-plan.md`
-- `docs/features/2026.009__efficientnet_spectral_norm__2-usage.md`
-- `docs/features/2026.010__efficientnet_arch_mod__2-plan.md`
+- `docs/dev/features/2026.004__efficient_net__1-explore.md`
+- `docs/dev/features/2026.004__efficient_net__2-plan.md`
+- `docs/dev/features/2026.009__efficientnet_spectral_norm__1-plan.md`
+- `docs/dev/features/2026.009__efficientnet_spectral_norm__2-usage.md`
+- `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`
 """
 
 import functools
@@ -51,7 +51,7 @@ from dlk.nets.utils import NormalizationFactory, set_init_parameters
 class MBConvConfig:
     """Store one MBConv or Fused-MBConv block configuration.
 
-    See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
 
     Attributes:
         kernel_size: Convolution kernel size for the block's spatial filter.
@@ -283,7 +283,7 @@ def round_repeats(repeats: int, depth_coefficient: float) -> int:
 class ConvNorm:
     """Store the bias of one convolution and the normalization after it.
 
-    See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
 
     Attributes:
         normalization: Normalization factory, or `None` for no normalization.
@@ -305,7 +305,7 @@ CONV_NORM_GROUP_BIAS = ConvNorm(functools.partial(nn.GroupNorm, 1), bias=True)
 class MBConvStyle:
     """Store the design choices of every `MBConv1D` block of a network.
 
-    See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
 
     Attributes:
         pre_normalization: Normalization of the block input inside the
@@ -340,7 +340,7 @@ class MBConvStyle:
 class FusedMBConvStyle:
     """Store the design choices of every `FusedMBConv1D` block of a network.
 
-    See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
 
     Attributes:
         pre_normalization: Normalization of the block input inside the
@@ -395,7 +395,7 @@ class NetStyle:
 
     The default `NetStyle()` builds the EfficientNet from the original papers.
 
-    See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
 
     Attributes:
         mbconv: Style of every `MBConv1D` block.
@@ -541,7 +541,7 @@ def _create_net_style_sn_pre_gn(
     and regularize with drop path (`dropout_mode="drop_path"`). A larger `eps` floors the normalization, whose gain is then at most
     $\max\lvert\gamma\rvert / \sqrt{\varepsilon}$.
 
-    See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
 
     Args:
         eps: GroupNorm's `eps`; `1e-5` is GroupNorm's default. The value `1e-4`

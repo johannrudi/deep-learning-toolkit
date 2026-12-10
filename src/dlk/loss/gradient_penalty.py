@@ -387,7 +387,7 @@ def gradient_penalty_fd_segment(
     By the mean value theorem, :math:`q` is a lower bound on the local
     Lipschitz constant along the segment, and constrains the slope of `D` in
     `x` only, not in `y`. See
-    `docs/features/2026.008__gradient_penalties__1-plan.md`, Section B.1, for
+    `docs/dev/features/2026.008__gradient_penalties__1-plan.md`, Section B.1, for
     the derivation.
 
     Args:
@@ -521,7 +521,7 @@ def gradient_penalty_fd_adversarial(
     training loop does; small perturbations fall within a few low-precision
     ulps of the outputs. `xi` and `radius` are absolute distances in input
     units; the defaults assume roughly standardized data. See
-    `docs/features/2026.008__gradient_penalties__1-plan.md`, Section B.3.
+    `docs/dev/features/2026.008__gradient_penalties__1-plan.md`, Section B.3.
 
     Args:
         d_net: Critic network used to score the interpolate and the
@@ -673,7 +673,7 @@ def gradient_penalty_fd_endpoint(
                 dlog=dlog,
             )
 
-    See `docs/features/2026.008__gradient_penalties__1-plan.md`, Section B.2,
+    See `docs/dev/features/2026.008__gradient_penalties__1-plan.md`, Section B.2,
     for the derivation.
 
     Args:
@@ -790,7 +790,7 @@ def gradient_penalty_fd_random(
     perturbations fall within a few low-precision ulps of the outputs.
     `radius` is an absolute distance in input units; the defaults assume
     roughly standardized data. See
-    `docs/features/2026.008__gradient_penalties__1-plan.md`, Section B.4, for
+    `docs/dev/features/2026.008__gradient_penalties__1-plan.md`, Section B.4, for
     the derivation.
 
     Args:

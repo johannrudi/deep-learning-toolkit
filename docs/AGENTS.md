@@ -6,14 +6,15 @@ SPDX-License-Identifier: Apache-2.0
 
 # AGENTS.md
 
-Developer and user docs, written in markdown, are stored in `docs/`
+Developer and user docs, written in markdown, are stored in `docs/`.
 
 ## Developer docs
 
-- `docs/features/` has documents about new features
-- `docs/migrations/` has documents about migrations (e.g., build systems, docs generator, ...)
-- `docs/surveys/` has literature surveys
-- put other kinds of future developer docs in their own subdirectory of `docs/`
+- `docs/dev/features/` has documents about new features
+- `docs/dev/guides/` has workflows for developers
+- `docs/dev/migrations/` has documents about migrations (e.g., build systems, docs generator, ...)
+- `docs/dev/surveys/` has literature surveys
+- put other kinds of future developer docs in their own subdirectory of `docs/dev/`
 
 ### General format
 
@@ -52,4 +53,4 @@ Developer and user docs, written in markdown, are stored in `docs/`
 ## User docs
 
 - `docs/guides/` has workflows for users
-- `docs/releases` has changelogs
+- `docs/releases/` has changelogs

@@ -108,7 +108,7 @@ Hand this to an agent with the `write-release-notes` skill (`.agents/skills/writ
 Example:
 
 ```sh
-claude --model=haiku --effort=high "Please use the skill write-release-notes, performed at step 4 of the guide docs/guides/dev/releasing.md."
+claude --model=haiku --effort=high "Please use the skill write-release-notes, performed at step 4 of the guide docs/dev/guides/releasing.md."
 ```
 
 !!! info "Target model tier"

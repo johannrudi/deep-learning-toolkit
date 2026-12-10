@@ -28,7 +28,7 @@ untrained running statistics that hardly normalize, so its outputs (about
 $10^{-10}$) and whole-network estimates are tiny and say nothing about a
 trained network.
 
-See ``docs/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 4.
+See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 4.
 
 Run it as a script; the figures go to the output directory (default: the
 current directory), and `--quick` runs a smaller, faster version:
