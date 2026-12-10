@@ -69,7 +69,7 @@ help: ## Show this message
 
 .PHONY: check format-check format-fix lint-check lint-fix type-check
 
-check: format-check lint-check type-check ## Run all code checks (without modifying files)
+check: type-check lint-check format-check ## Run all code checks (without modifying files)
 
 format-check: ## Check formatting with ruff (without modifying files)
 	$(RUFF) format --check
