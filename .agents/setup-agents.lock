@@ -1,0 +1,7 @@
+# Template blob hashes of the files managed by setup-agents
+AGENTS.md 828e2ff2ad48f93369d69e7e3fadf9062a653f37
+Makefile 2e5ec8438987c98ad4e2fdea80dbfc4c798fc9d7
+docs/AGENTS.md 07ba6ac01b4358742e87cddd08250a8eabd23c19
+docs/dev/guides/releasing.md 833d3d77f194554b702bf8f30bdef6efc8d7b8ee
+docs/dev/guides/reuse.md e6dc903cc79aab22a481f4a8caea1844cae8197b
+tests/test_doc_links.py dc2c735e2935ccf9e6142b869b61044c9b330eba

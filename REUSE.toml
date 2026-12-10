@@ -37,3 +37,18 @@ path = [".zenodo.json", ".claude/settings.json", "uv.lock"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2024-present Johann Rudi <jrudi@vt.edu>"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Files shared across repositories; no header keeps them identical
+[[annotations]]
+path = [
+    "AGENTS.md",
+    "docs/AGENTS.md",
+    "Makefile",
+    "docs/dev/guides/releasing.md",
+    "docs/dev/guides/reuse.md",
+    "tests/test_doc_links.py",
+    ".agents/setup-agents.lock",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2024-present Johann Rudi <jrudi@vt.edu>"
+SPDX-License-Identifier = "CC0-1.0"

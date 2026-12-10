@@ -1,13 +1,10 @@
-# SPDX-FileCopyrightText: 2024-present Johann Rudi <jrudi@vt.edu>
-#
-# SPDX-License-Identifier: CC0-1.0
-
 # Makefile for a uv-managed Python package
 #
 # Author: Johann Rudi <jrudi@vt.edu>
 #
-# Run 'make help' to list available targets. Adapt the settings to the project;
-# the targets need no changes.
+# Run 'make help' to list the targets. This file is synced across repositories,
+# so keep it identical: put project settings in an `<only-project>` block after
+# the "Settings" section, and project targets in block at the end.
 
 # Settings --------------------------------------------------------------------
 
@@ -18,8 +15,11 @@ TESTS ?=
 # set the directory with pytest-benchmarks
 BENCHMARKS_DIR := benchmarks
 
-# set the citation file to sync on version bumps; a missing file skips the sync
+# set the files whose absence means a feature is not set up; its targets then
+# report SKIPPED and succeed
 CITATION_FILE := CITATION.cff
+DOCS_FILE     := zensical.toml
+REUSE_FILE    := REUSE.toml
 
 # set the release notes of the current version
 # (use '=' instead of ':=' to read the version only when needed)
@@ -54,6 +54,10 @@ VERSION = $(shell NO_COLOR=1 $(UV_VERSION) --short)
 
 SED := sed
 RM  := rm -rf
+
+# run the rest of a recipe line only if the file $(1) exists; otherwise report
+# that $(2) is not set up and succeed
+if_exists = test -e $(1) || { echo "SKIPPED $@: $(1) missing ($(2) not set up)"; exit 0; };
 
 .DEFAULT_GOAL := help
 MAKEFLAGS += --no-print-directory
@@ -90,7 +94,7 @@ type-check: ## Type-check with ty
 .PHONY: license-check compile
 
 license-check: ## Check SPDX copyright and license information with reuse
-	$(LICENSE_CHECK)
+	@$(call if_exists,$(REUSE_FILE),REUSE) $(LICENSE_CHECK)
 
 compile: ## Compile all Python files to catch syntax errors (skip hidden directories)
 	$(COMPILE) -x '/\.' .
@@ -99,7 +103,7 @@ compile: ## Compile all Python files to catch syntax errors (skip hidden directo
 
 .PHONY: test testq testv testvv bench
 
-test:   ## Run pytest (select with TESTS="<files or node ids>")
+test:   ## Run pytest on all test targets (select with TESTS="<files or node ids>")
 testq:  ## Run pytest quietly
 testv:  ## Run pytest verbosely
 testvv: ## Run pytest verbosely and show captured output
@@ -112,17 +116,17 @@ test testq testv testvv:
 	$(PYTEST) $(PYTEST_FLAGS) $(TESTS)
 
 bench: ## Run the benchmarks (e.g., PYTEST_FLAGS=--benchmark-autosave)
-	$(PYTEST) $(PYTEST_FLAGS) $(BENCHMARKS_DIR)
+	@$(call if_exists,$(BENCHMARKS_DIR),benchmarks) $(PYTEST) $(PYTEST_FLAGS) $(BENCHMARKS_DIR)
 
 # Documentation targets -------------------------------------------------------
 
 .PHONY: docs serve
 
 docs: ## Build the documentation site
-	$(DOCS) build
+	@$(call if_exists,$(DOCS_FILE),docs site) $(DOCS) build
 
 serve: ## Serve the documentation site locally
-	$(DOCS) serve
+	@$(call if_exists,$(DOCS_FILE),docs site) $(DOCS) serve
 
 # Versioning targets ----------------------------------------------------------
 
@@ -144,20 +148,21 @@ version-patch version-minor version-major:
 .PHONY: citation citation-check build release-body
 
 citation: ## Sync version and release date into the citation file
-	@$(SED) -i.bak \
+	@$(call if_exists,$(CITATION_FILE),citation) \
+	$(SED) -i.bak \
 		-e 's|^version: .*|version: "$(VERSION)"|' \
 		-e "s|^date-released: .*|date-released: \"$$(date -u +%F)\"|" \
-		$(CITATION_FILE) && $(RM) $(CITATION_FILE).bak
-	@grep -E '^(version|date-released):' $(CITATION_FILE)
+		$(CITATION_FILE) && $(RM) $(CITATION_FILE).bak && \
+	grep -E '^(version|date-released):' $(CITATION_FILE)
 
 citation-check: ## Validate the citation file against the CFF schema
-	$(CFF) --infile $(CITATION_FILE)
+	@$(call if_exists,$(CITATION_FILE),citation) $(CFF) --infile $(CITATION_FILE)
 
 build: ## Build the sdist and wheel into dist/
 	$(BUILD)
 
 # print the release notes of the current version without frontmatter and title,
-# which is the body of the GitHub release; match the full title, since the SPDX
+# which is the body of the GitHub release; match the full title, since an SPDX
 # header in the frontmatter also starts with "# "
 release-body: ## Print the current version's release notes for the GitHub release
 	@test -f $(RELEASE_NOTES) || { echo "missing release notes: $(RELEASE_NOTES)" >&2; exit 1; }

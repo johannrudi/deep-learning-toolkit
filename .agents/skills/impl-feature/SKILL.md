@@ -9,7 +9,7 @@ description: Implement a feature plan from docs/dev/features/ in bundles of step
 
 # Feature implementation workflow
 
-Carry out the "Ordered implementation steps" of a plan written with `plan-feature`. You are the orchestrator: you brief and launch agents, decide on their findings, and commit. You do not write code or tests yourself. You may apply wording fixes to docs directly; note each in `decision-rR.md`.
+Carry out the `## Steps` of a plan written with `plan-feature`, and complete its `# Implementation` in the format that `docs/AGENTS.md` describes. You are the orchestrator: you brief and launch agents, decide on their findings, and commit. You do not write code or tests yourself. You may apply wording fixes to docs directly; note each in `decision-rR.md`.
 
 ## Roles
 
@@ -51,20 +51,20 @@ The log holds messages only. Agents put scratch files in their scratchpad. Anyth
 ## 1. Setup
 
 - Read the plan in full, then run `.agents/skills/impl-feature/scripts/plan_status.sh <plan.md>`. It reports the branch, the base commit, the steps done, and the drift since the base.
-- Drift: for each drifted file, check the plan's anchors in it by search text and confirm the gaps it claims are still real. With no drift, the line numbers are valid as written. An `approximate` base means the plan predates `Base-Commit`; say so in the addendum. Never write or change `Base-Commit`: it marks where the plan's line numbers are valid. Record the commit you start from in the addendum instead.
-- Branch: a plan is implemented on exactly one branch, recorded as `Branch` in the plan's frontmatter. If the field is missing, create `feature-YYYY-NNN-<topic>` from `main` or `next`, or take the current branch if it is neither, and write the field. If the field exists and the report shows a mismatch, stop and ask. Use a worktree only if the user asks for one.
-- Commit the plan doc as the plan's step 1 if it is untracked, otherwise commit the new `Branch` field alone. Skip steps marked out of repo and list them in the final report.
+- Drift: for each drifted file, check the plan's anchors in it by search text and confirm the gaps it claims are still real. With no drift, the line numbers are valid as written. An `approximate` base means the plan predates `base-commit`; say so under `## Changes to the plan`. Never write or change `base-commit`: it marks where the plan's line numbers are valid. Record the commit you start from under `## Changes to the plan` instead.
+- Branch: a plan is implemented on exactly one branch, recorded as `branch` in the plan's frontmatter. If the field is missing, create `feature-YYYY-NNN-<topic>` from `main` or `next`, or take the current branch if it is neither, and write the field. If the field exists and the report shows a mismatch, stop and ask. Use a worktree only if the user asks for one.
+- Commit the plan doc if it is untracked, otherwise commit the new `branch` field alone, as `docs: Start plan <id>.`. Skip steps marked out of repo and list them in the final report.
 - Resume: `steps done` lists the steps covered by commits ending in `(plan <id> step N).` or `(plan <id> steps N-M).` Bundle the steps that have none.
 - Note the time; it starts the wall-time total.
 
-Invoking this skill grants permission to commit on the plan's `Branch` only, one commit per bundle. **Never commit on any other branch, never push, never amend.**
+Invoking this skill grants permission to commit on the plan's `branch` only: the plan doc in Setup and Finish, and one commit per bundle. **Never commit on any other branch, never push, never amend.**
 
 ## 2. Bundle the steps
 
 Before the first brief, split the remaining steps into bundles of consecutive steps, anywhere from one bundle of all of them to one bundle per step. Fewer bundles mean fewer rounds, so bundle as far as the steps allow. Cut between bundles where:
 
 - the next step cannot be briefed without open choices until a result of the previous step is seen (a measurement, or work on hardware);
-- a step runs the quality gate or a long measurement and should see a settled bundle;
+- a step runs the checks of `AGENTS.md` or a long measurement and should see a settled bundle;
 - the combined diff is too large for one verifier and one simplifier to review carefully.
 
 Also choose the implementer's model per bundle. Default to a Sonnet-tier model. Choose an Opus-tier model for open-ended numerics or algorithms, subtle correctness requirements, cross-cutting refactors, or steps that depend on each other in ways the brief cannot spell out.
@@ -80,13 +80,14 @@ Run bundles in order; the next bundle starts after the previous one is committed
 3. **Review in parallel.** Fill `templates/verifier-prompt.md` and `templates/simplifier-prompt.md` and launch both agents with the filled text as their prompts. Pass the templates' text only; the reviewers do not read the template files. The bundle's diff is `git diff HEAD` plus the new files.
 4. **Decide.** Drop findings you judge wrong and note why in `decision-rR.md`. Correctness wins where the reviewers conflict. A plan problem that touches a settled decision, the core principle, or a public signature is a blocker; any other plan problem is a deviation.
 5. **Fix.** Send the kept findings to the same implementer with `SendMessage`, so it keeps its context. If the verifier had findings, rerun only the verifier. Allow at most 2 fix rounds.
-6. **Record and commit.** Complete `metrics.md` and the `index.md` row. Append deviations to the plan's addendum and the simplifier's out-of-diff items to its "Unrelated improvements observed" list. Stage only the touched files and the plan doc, never `git add -A` (the repo holds untracked user files). Commit once for the bundle as `<area>: <what the bundle did> (plan <id> steps N-M).`, or `(plan <id> step N).` for a bundle of one step, where `<id>` is the plan's file name prefix (e.g. `2026.008`), with the co-author trailer, matching the `git log` style. A bundle that changes no tracked file (done upstream, or a gate run) still gets its commit, with `--allow-empty`, so `steps done` stays complete.
+6. **Record and commit.** Complete `metrics.md` and the `index.md` row. In the plan, check off the bundle's steps under `## Steps`, add deviations under `## Changes to the plan`, and add the simplifier's out-of-diff items to the `Follow-ups`. Stage only the touched files and the plan doc, never `git add -A` (the repo holds untracked user files). Commit once for the bundle as `<area>: <what the bundle did> (plan <id> steps N-M).`, or `(plan <id> step N).` for a bundle of one step, where `<id>` is the plan's file name prefix (e.g. `2026.008`), with the co-author trailer, matching the `git log` style. A bundle that changes no tracked file (done upstream, or a gate run) still gets its commit, with `--allow-empty`, so `steps done` stays complete.
 
-Steps that run the quality gate, measure, or write the usage doc and the addendum go through the same loop. For docs, the verifier checks each claim against the implemented code.
+Steps that run the checks, measure, or write the usage doc go through the same loop. For docs, the verifier checks each claim against the implemented code.
 
 ## 4. Finish
 
-- Confirm the full quality gate is green on the last commit: `make check`, `make license-check`, `make test`.
+- Confirm the checks of `AGENTS.md` pass on the last commit, including `make testq`.
+- Complete the plan's `# Implementation` as `docs/AGENTS.md` describes: the changes grouped by purpose after `## Steps`, then `## Verification`; commit it as `docs: Record the implementation of plan <id>.`.
 - Write the total row of `index.md`.
 - Report to the user: commits by bundle, the bundling, tokens and wall-time (per bundle and total), deviations, dropped findings, pending manual checks, and out-of-repo follow-ups.
 

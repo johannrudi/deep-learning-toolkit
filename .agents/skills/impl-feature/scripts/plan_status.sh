@@ -8,15 +8,16 @@
 # base commit, the steps already committed, and which files the plan references
 # have changed since the plan was written.
 #
-# The branch is compared with the plan's Branch frontmatter field, which names
+# The branch is compared with the plan's branch frontmatter field, which names
 # the one branch the plan is implemented on.
 #
 # Usage:
 #   plan_status.sh <plan.md>
 #
-# The base commit is the plan's Base-Commit frontmatter field. If the field is
+# The base commit is the plan's base-commit frontmatter field. If the field is
 # missing, or its commit no longer exists (a rebase dropped it), the base is the
-# last commit before the end of the plan's Date, marked approximate.
+# last commit before the end of the plan's date, marked approximate. Frontmatter
+# keys match regardless of case, so older plans with capitalized keys still work.
 #
 # Referenced files are the backticked tokens in the plan that name a file, at
 # HEAD or at the base, with ":line" and "::test" suffixes removed. Tokens that
@@ -33,8 +34,8 @@
 #
 #   plan:        docs/dev/features/2026.008__gradient_penalties__1-plan.md (untracked)
 #   id:          2026.008
-#   branch:      feature-gp (plan has no Branch field yet)
-#   base:        ebebf8d (approximate: no Base-Commit, last commit before end of 2026-09-24)
+#   branch:      feature-gp (plan has no branch field yet)
+#   base:        ebebf8d (approximate: no base-commit, last commit before end of 2026-09-24)
 #   steps done:  none
 #   files:       20 referenced, 12 in repo
 #   not in repo: src/dlk/loss/spectral_norm.py fhn_gan/pytorch/train_gan.py ...
@@ -59,12 +60,12 @@ cd "$(git rev-parse --show-toplevel)"
 plan="$(realpath --relative-to=. "$plan")"
 id="$(basename "$plan" | sed -E 's/__.*//')"
 
-# read a key from the YAML frontmatter between the first two "---" lines
+# read a key, in any case, from the YAML frontmatter between the first two "---" lines
 frontmatter_key() {
     awk -v key="$1" '
         NR == 1 && /^---$/ { in_fm = 1; next }
         in_fm && /^---$/ { exit }
-        in_fm && $0 ~ "^" key ":" { sub("^" key ": *", ""); print; exit }
+        in_fm && tolower($0) ~ "^" tolower(key) ":" { sub(/^[^:]*: */, ""); print; exit }
     ' "$plan"
 }
 
@@ -75,29 +76,29 @@ else
 fi
 
 branch="$(git branch --show-current)"
-plan_branch="$(frontmatter_key Branch)"
+plan_branch="$(frontmatter_key branch)"
 case "$branch" in
     main | next) branch_note=" (protected: create a feature branch first)" ;;
     *)
         if [ -z "$plan_branch" ]; then
-            branch_note=" (plan has no Branch field yet)"
+            branch_note=" (plan has no branch field yet)"
         elif [ "$branch" != "$plan_branch" ]; then
-            branch_note=" (MISMATCH: plan's Branch is $plan_branch)"
+            branch_note=" (MISMATCH: plan's branch is $plan_branch)"
         else
-            branch_note=" (matches the plan's Branch)"
+            branch_note=" (matches the plan's branch)"
         fi
         ;;
 esac
 
-base="$(frontmatter_key Base-Commit)"
+base="$(frontmatter_key base-commit)"
 if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
-    base_note="from Base-Commit"
+    base_note="from base-commit"
 else
-    date="$(frontmatter_key Date)"
+    date="$(frontmatter_key date)"
     if [ -n "$base" ]; then
-        base_note="approximate: Base-Commit $base not found, last commit before end of $date"
+        base_note="approximate: base-commit $base not found, last commit before end of $date"
     else
-        base_note="approximate: no Base-Commit, last commit before end of $date"
+        base_note="approximate: no base-commit, last commit before end of $date"
     fi
     base="$(git log -1 --format=%H --before="$date 23:59:59" HEAD)"
 fi

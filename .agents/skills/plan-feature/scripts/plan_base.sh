@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# Report the commit a plan is written against, for its Base-Commit field. The
+# Report the commit a plan is written against, for its base-commit field. The
 # plan's pre-change line numbers are valid at this commit, and impl-feature
 # measures drift from it.
 #
@@ -21,7 +21,7 @@
 # Example, "plan_base.sh src/dlk/loss/wasserstein_gan.py src/dlk/opt/train_gan.py":
 #
 #   branch:      feature-gp
-#   Base-Commit: d73b7a1c0f5e8a2b9d4c6e1f3a7b8c9d0e1f2a3b
+#   base-commit: d73b7a1c0f5e8a2b9d4c6e1f3a7b8c9d0e1f2a3b
 #   subject:     opt: Make generator in GAN training compatible with CUDA graphs.
 #   published:   next origin/next
 #   uncommitted: none
@@ -31,7 +31,7 @@
 #   uncommitted:
 #    M src/dlk/opt/train_gan.py
 #
-#   error: commit these changes before recording Base-Commit
+#   error: commit these changes before recording base-commit
 
 set -euo pipefail
 
@@ -48,7 +48,7 @@ fi
 
 cat <<EOF
 branch:      $(git branch --show-current)
-Base-Commit: $head
+base-commit: $head
 subject:     $(git log -1 --format=%s HEAD)
 published:   ${published:-(none, only on this branch)}
 EOF
@@ -59,6 +59,6 @@ else
     echo "uncommitted:"
     echo "$dirty"
     echo
-    echo "error: commit these changes before recording Base-Commit" >&2
+    echo "error: commit these changes before recording base-commit" >&2
     exit 1
 fi
