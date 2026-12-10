@@ -740,8 +740,8 @@ def Normalization(num_channels: int, num_groups: int = 1) -> nn.GroupNorm:
 
 
 # TODO replace by implementation of LevelBlock
-class ResBlock(nn.Module):
-    """Apply a residual block that can optionally change the channel dimension.
+class ResBlockBase(nn.Module):
+    """Hold the layers of a residual block; subclasses define `forward`.
 
     Args:
         input_channels: Number of channels in the input tensor.
@@ -802,6 +802,13 @@ class ResBlock(nn.Module):
             )
         else:
             self.skip_connection = nn.Conv2d(input_channels, self.output_channels, 1)
+
+
+class ResBlock(ResBlockBase):
+    """Apply a residual block that can optionally change the channel dimension.
+
+    See `ResBlockBase` for the arguments.
+    """
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Apply the residual block to an input tensor.

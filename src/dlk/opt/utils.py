@@ -272,7 +272,7 @@ def tqdm_disable() -> bool:
         return True
     # show in Jupyter notebooks regardless of TTY
     try:
-        from IPython import get_ipython  # type: ignore[import-untyped]
+        from IPython import get_ipython
 
         if get_ipython() is not None:
             return False

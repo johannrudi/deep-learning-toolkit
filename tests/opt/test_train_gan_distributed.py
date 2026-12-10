@@ -261,7 +261,7 @@ def _register_counting_comm_hook(net: torch.nn.Module) -> list[int]:
     # NOTE: DDP checks at runtime that `bucket` is annotated as `GradBucket`
     def hook(
         process_group: Any,
-        bucket: torch.distributed.GradBucket,  # pyright: ignore[reportPrivateImportUsage]
+        bucket: torch.distributed.GradBucket,
     ) -> torch.futures.Future[torch.Tensor]:
         n_calls[0] += 1
         return allreduce_hook(process_group, bucket)

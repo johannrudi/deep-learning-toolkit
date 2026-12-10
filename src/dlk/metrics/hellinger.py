@@ -489,7 +489,6 @@ def hellinger_distance_samples(
     Raises:
         ValueError: If sample shapes/devices are incompatible or histogram settings are invalid.
         ValueError: If `hellinger_method` or `density_method` is invalid.
-        ImportError: If `density_method="kde"` and `torchkde` is not installed.
     """
     samples1, samples2 = _validate_samples(samples1, samples2)
     hellinger_method = _validate_hellinger_method(hellinger_method)
@@ -551,7 +550,6 @@ def marginal_hellinger_distances_samples(
     Raises:
         ValueError: If sample shapes/devices are incompatible or histogram settings are invalid.
         ValueError: If `hellinger_method` or `density_method` is invalid.
-        ImportError: If `density_method="kde"` and `torchkde` is not installed.
     """
     samples1, samples2 = _validate_samples(samples1, samples2)
     hellinger_method = _validate_hellinger_method(hellinger_method)

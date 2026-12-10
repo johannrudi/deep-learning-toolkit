@@ -65,7 +65,7 @@ def test_replica_example_returns_one_sample_per_replica() -> None:
     assert x_gen.shape == (3, 2, example.SAMPLE_SIZE)
 
 
-def _load(filename: str):  # type: ignore[no-untyped-def]
+def _load(filename: str):
     """Import one example module by path.
 
     Args:

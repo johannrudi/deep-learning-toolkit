@@ -5,7 +5,7 @@
 """UNet-family architectures and encoder/decoder variants for 1D and 2D data."""
 
 import math
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from typing import Any
 
@@ -509,17 +509,20 @@ def timestep_embedding(
     return embedding
 
 
-class EmbedModule(nn.Module):
+class EmbedModule(nn.Module, ABC):
     """Define an interface for modules that consume an auxiliary embedding."""
 
     @abstractmethod
-    def forward(self, x: torch.Tensor, emb: torch.Tensor | None) -> torch.Tensor:
-        """Apply the module to `x`, optionally conditioned on `emb`."""
+    def forward(self, x: torch.Tensor, emb: torch.Tensor) -> torch.Tensor:
+        """Apply the module to `x`, conditioned on `emb`."""
         raise NotImplementedError
 
 
-class EmbedSequential(EmbedModule, nn.Sequential):
+class EmbedSequential(EmbedModule, nn.ModuleList):
     """Pass embeddings through child modules that implement `EmbedModule`."""
+
+    def __init__(self, *layers: nn.Module) -> None:
+        super().__init__(layers)
 
     def forward(self, x: torch.Tensor, emb: torch.Tensor | None) -> torch.Tensor:
         for layer in self:
@@ -531,27 +534,37 @@ class EmbedSequential(EmbedModule, nn.Sequential):
         return x
 
 
-class ResBlock2d_EmbedBlock(dlk.nets.conv2d.ResBlock, EmbedModule):
-    """
-    A residual block that can optionally change the number of channels.
+class ResBlock2d_EmbedBlock(dlk.nets.conv2d.ResBlockBase, EmbedModule):
+    """Apply a residual block conditioned on a timestep embedding.
 
-    :param input_channels: the number of input channels.
-    :param emb_channels: the number of timestep embedding channels.
-    :param output_channels: if specified, the number of out channels.
-    :param use_conv: if True and output_channels is specified, use a spatial
-        convolution instead of a smaller 1x1 convolution to change the
-        channels in the skip connection.
+    Args:
+        input_channels: Number of channels in the input tensor.
+        emb_channels: Number of channels of the timestep embedding.
+        output_channels: Number of channels in the output tensor. If `None`, uses
+            `input_channels`.
+        use_conv: If `True`, use a 3x3 convolution in the skip path when channel
+            dimensions change. If `False`, use a 1x1 convolution.
+        use_scale_shift_norm: If `True`, the embedding scales and shifts the
+            normalized features. If `False`, it is added to them.
+        normalization: Factory that creates normalization modules from channel counts.
+
+    Raises:
+        ValueError: If `emb_channels` is not a positive integer.
     """
 
     def __init__(
         self,
         input_channels: int,
-        emb_channels: int | None,
+        emb_channels: int,
         output_channels: int | None = None,
         use_conv: bool = False,
         use_scale_shift_norm: bool = False,
         normalization: NormalizationFactory | None = None,
     ) -> None:
+        if not isinstance(emb_channels, int) or emb_channels < 1:
+            raise ValueError(
+                f"expected emb_channels to be a positive integer, got {emb_channels!r}."
+            )
         super().__init__(
             input_channels,
             output_channels=output_channels,
@@ -565,11 +578,10 @@ class ResBlock2d_EmbedBlock(dlk.nets.conv2d.ResBlock, EmbedModule):
             emb_out_channels = 2 * self.output_channels
         else:
             emb_out_channels = self.output_channels
-        if emb_channels is not None:
-            self.emb_layers = nn.Sequential(
-                nn.SiLU(),
-                nn.Linear(emb_channels, emb_out_channels),
-            )
+        self.emb_layers = nn.Sequential(
+            nn.SiLU(),
+            nn.Linear(emb_channels, emb_out_channels),
+        )
 
     def forward(self, x: torch.Tensor, emb: torch.Tensor) -> torch.Tensor:
         """Apply the residual block conditioned on a timestep embedding."""

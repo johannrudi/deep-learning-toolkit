@@ -20,7 +20,7 @@ remaining noise without masking a real regression.
 """
 
 import contextlib
-from collections.abc import Iterator
+from collections.abc import Generator
 from typing import Any
 
 import pytest
@@ -45,7 +45,7 @@ PENALTY_SCALE = 0.5
 
 
 @contextlib.contextmanager
-def _single_threaded_torch() -> Iterator[None]:
+def _single_threaded_torch() -> Generator[None]:
     """Force single-threaded CPU ops to remove one source of reduction-order noise."""
     prev_num_threads = torch.get_num_threads()
     torch.set_num_threads(1)

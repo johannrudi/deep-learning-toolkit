@@ -10,8 +10,6 @@ from dlk.metrics import utils
 
 def test_kdedd_on_2d_grid_matches_histogram_bin_masses() -> None:
     """Compare KDE-implied bin masses on a grid against histogram bin masses."""
-    pytest.importorskip("torchkde")
-
     torch.manual_seed(0)
     n_samples = 100_000
     component_1 = torch.normal(mean=-1.0, std=0.45, size=(n_samples // 2, 1))
@@ -66,8 +64,6 @@ def test_kdedd_on_2d_grid_matches_histogram_bin_masses() -> None:
 
 def test_kde_on_3d_grid_matches_histogram_bin_masses() -> None:
     """Compare 3D KDE-implied bin masses on a grid against histogram bin masses."""
-    pytest.importorskip("torchkde")
-
     torch.manual_seed(1)
     n_samples = 100_000
 

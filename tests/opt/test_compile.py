@@ -48,7 +48,7 @@ def test_mode_accepts_every_documented_value(
 def test_invalid_mode_raises() -> None:
     """A mode outside the documented set is a configuration error."""
     with pytest.raises(ValueError, match="mode"):
-        CompileConfig(mode="not-a-real-mode")  # type: ignore[arg-type]
+        CompileConfig(mode="not-a-real-mode")  # ty: ignore[invalid-argument-type]
 
 
 def test_mode_and_options_are_mutually_exclusive() -> None:

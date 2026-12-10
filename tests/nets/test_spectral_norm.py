@@ -5,7 +5,7 @@
 """Unit tests for the spectral normalization helpers in `dlk.nets.spectral_norm`."""
 
 import math
-from typing import Literal, cast
+from typing import Literal
 
 import pytest
 import torch
@@ -127,7 +127,7 @@ def test_depthwise_spectral_norm_bounds_operator_norm(
         assert sigma <= cap, f"{sigma=} exceeds the Bernstein cap {cap}"
 
     # check that one scalar, the largest channel maximum, divides all channels
-    original = cast(torch.Tensor, _weight_parametrizations(layer).original)
+    original = _weight_parametrizations(layer).original
     ratio = layer.weight.detach() / original.detach()
     torch.testing.assert_close(ratio, ratio.flatten()[0].expand_as(ratio))
     torch.testing.assert_close(

@@ -196,7 +196,7 @@ def test_convnet_spectral_norm_wraps_every_layer() -> None:
         net(x)
     net.eval()
     for layer in layers:
-        weight = cast(torch.Tensor, layer.weight).detach()
+        weight = layer.weight.detach()
         sigma = torch.linalg.matrix_norm(weight.flatten(1), ord=2)
         torch.testing.assert_close(sigma, torch.tensor(1.0), rtol=1e-3, atol=1e-3)
 
@@ -720,7 +720,7 @@ def test_convresnet_spectral_norm_wraps_every_conv() -> None:
         net(x)
     net.eval()
     for conv in input_convs + block_convs:
-        weight = cast(torch.Tensor, conv.weight).detach()
+        weight = conv.weight.detach()
         sigma = torch.linalg.matrix_norm(weight.flatten(1), ord=2)
         torch.testing.assert_close(sigma, torch.tensor(1.0), rtol=1e-3, atol=1e-3)
 
@@ -731,7 +731,7 @@ def test_convresnet_spectral_norm_wraps_every_conv() -> None:
             name for name, _ in level.block.named_children() if name.startswith("conv_")
         ]
         last_conv = cast(nn.Conv1d, getattr(level.block, conv_names[-1]))
-        weight = cast(torch.Tensor, last_conv.weight).detach()
+        weight = last_conv.weight.detach()
         assert not torch.allclose(weight, torch.zeros_like(weight))
 
 
@@ -817,7 +817,7 @@ def test_convnext_block_spectral_norm_wraps_depthwise_conv() -> None:
     net.eval()
 
     # depthwise: weight shape (channels, 1, kernel_size), one group per channel
-    weight = cast(torch.Tensor, conv_0.weight).detach()
+    weight = conv_0.weight.detach()
     for group_weight in weight:
         sigma = torch.linalg.matrix_norm(group_weight, ord=2)
         assert sigma <= 1.0 + 1e-3
@@ -839,7 +839,7 @@ def _operator_norm(
     Returns:
         The estimated operator norm.
     """
-    weight = cast(torch.Tensor, conv.weight).detach()
+    weight = conv.weight.detach()
 
     def apply(x: torch.Tensor) -> torch.Tensor:
         return nn.functional.conv1d(

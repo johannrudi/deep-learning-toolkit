@@ -9,6 +9,7 @@ from numbers import Real
 from typing import Literal, TypeAlias, TypeGuard
 
 import torch
+from torchkde import KernelDensity
 
 # --------------------------------------
 # Types
@@ -299,7 +300,6 @@ def kde_density(
 
     Raises:
         ValueError: If grid_size, grid_limits, or batch_size are invalid.
-        ImportError: If `torchkde` is not available.
     """
     samples = as_floating_2d(samples=samples, name="samples")
     n_features = samples.shape[1]
@@ -313,13 +313,6 @@ def kde_density(
         n_features=n_features,
         samples1=samples,
     )
-
-    try:
-        from torchkde import KernelDensity
-    except ImportError as exc:
-        raise ImportError(
-            "torchkde is required for kde_on_grid. Install with `pip install torch-kde`."
-        ) from exc
 
     if batch_size < 1:
         raise ValueError(f"batch_size must be positive, got {batch_size}.")

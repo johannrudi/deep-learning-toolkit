@@ -33,6 +33,7 @@ import re
 from collections.abc import Generator
 from dataclasses import dataclass
 
+import numpy as np
 import torch
 import torch.distributed
 from torch.nn.parallel import DistributedDataParallel
@@ -680,11 +681,6 @@ def seed_random_generators(base_seed: int, rank_offset: bool = True) -> int:
     """
     seed = base_seed + get_rank() if rank_offset else base_seed
     random.seed(seed)
-    try:
-        import numpy
-
-        numpy.random.seed(seed)
-    except ImportError:
-        pass
+    np.random.seed(seed)
     torch.manual_seed(seed)  # sets the seed for all device backends
     return seed

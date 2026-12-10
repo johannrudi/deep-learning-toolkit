@@ -5,7 +5,7 @@
 """Unit tests for `SpectralNormPenalty` in `dlk.loss.spectral_penalty`."""
 
 from collections.abc import Callable
-from typing import cast
+from typing import Any, cast
 
 import pytest
 import torch
@@ -186,10 +186,10 @@ def test_default_hinge_form_is_sharp_softplus() -> None:
     [{"max_norm": -1.0}, {"n_power_iterations": 0}, {"n_warmup_iterations": 0}],
     ids=["max_norm", "n_power_iterations", "n_warmup_iterations"],
 )
-def test_invalid_arguments_raise(kwargs: dict[str, float]) -> None:
+def test_invalid_arguments_raise(kwargs: dict[str, Any]) -> None:
     """Invalid constructor arguments raise `ValueError`."""
     with pytest.raises(ValueError, match="must be"):
-        SpectralNormPenalty(**kwargs)  # type: ignore[arg-type]
+        SpectralNormPenalty(**kwargs)
 
 
 # --------------------------------------
@@ -215,14 +215,14 @@ def test_ddp_wrapped_network_is_unwrapped(monkeypatch: pytest.MonkeyPatch) -> No
     """A DDP wrapper is unwrapped through `dlk.opt.distributed.unwrap_net` (monkeypatched: no process group here)."""
     torch.manual_seed(25)
     inner = nn.Sequential(nn.Linear(5, 4, bias=False))
-    wrapper = object()
+    wrapper = nn.Module()
     monkeypatch.setattr(
         distributed, "unwrap_net", lambda net: inner if net is wrapper else net
     )
     reg = SpectralNormPenalty(n_warmup_iterations=50)
     dlog: dict[str, float] = {}
 
-    penalty = reg(wrapper, _UNUSED_BATCH, _UNUSED_BATCH, _UNUSED_BATCH, dlog=dlog)  # type: ignore[arg-type]
+    penalty = reg(wrapper, _UNUSED_BATCH, _UNUSED_BATCH, _UNUSED_BATCH, dlog=dlog)
 
     assert penalty.item() > 0.0
     assert "spectral_norm" in dlog
@@ -302,15 +302,10 @@ def test_same_seed_gives_identical_penalty_and_gradient_after_warmup() -> None:
     reg_b = SpectralNormPenalty(seed=7, n_warmup_iterations=50)
 
     penalty_a = reg_a.penalty(net)
-    penalty_a.backward()
-    assert layer.weight.grad is not None
-    grad_a = layer.weight.grad.clone()
-    layer.weight.grad = None
+    (grad_a,) = torch.autograd.grad(penalty_a, layer.weight)
 
     penalty_b = reg_b.penalty(net)
-    penalty_b.backward()
-    assert layer.weight.grad is not None
-    grad_b = layer.weight.grad
+    (grad_b,) = torch.autograd.grad(penalty_b, layer.weight)
 
     torch.testing.assert_close(penalty_a, penalty_b)
     torch.testing.assert_close(grad_a, grad_b)

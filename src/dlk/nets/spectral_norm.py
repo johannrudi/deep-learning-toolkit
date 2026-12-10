@@ -50,7 +50,7 @@ def get_spectral_norm(layer: nn.Module) -> tuple[_SpectralNorm, torch.Tensor] | 
         return None
     for parametrization in weight_parametrizations:
         if isinstance(parametrization, _SpectralNorm):
-            return parametrization, cast(torch.Tensor, weight_parametrizations.original)
+            return parametrization, weight_parametrizations.original
     return None
 
 

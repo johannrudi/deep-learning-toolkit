@@ -1069,9 +1069,7 @@ def test_exact_depthwise_spectral_norm_wraps_and_initializes_depthwise_convs() -
     )
 
     depthwise = {
-        cast(nn.Sequential, block.depthwise_conv)[0]
-        for block in net.blocks
-        if isinstance(block, MBConv1D)
+        block.depthwise_conv[0] for block in net.blocks if isinstance(block, MBConv1D)
     }
     assert depthwise
     for layer in _weighted_layers(net):
@@ -1087,7 +1085,7 @@ def test_exact_depthwise_spectral_norm_wraps_and_initializes_depthwise_convs() -
     for layer in depthwise:
         weight_parametrizations = get_weight_parametrizations(layer)
         assert weight_parametrizations is not None
-        original = cast(torch.Tensor, weight_parametrizations.original).detach()
+        original = weight_parametrizations.original.detach()
         normalized.append(original.flatten() / math.sqrt(2.0 / original[:, 0].numel()))
     assert torch.cat(normalized).std().item() == pytest.approx(1.0, rel=0.1)
     assert net(torch.randn(2, 64)).shape == (2, 2)
@@ -1163,9 +1161,7 @@ def test_sn_preset_normalizes_every_layer_and_sets_eps(
     net = _build_preset_net(net_cls, preset)
 
     depthwise = {
-        cast(nn.Sequential, block.depthwise_conv)[0]
-        for block in net.blocks
-        if isinstance(block, MBConv1D)
+        block.depthwise_conv[0] for block in net.blocks if isinstance(block, MBConv1D)
     }
     for layer in _weighted_layers(net):
         is_exact = exact_depthwise and layer in depthwise

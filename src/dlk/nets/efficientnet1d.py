@@ -28,7 +28,7 @@ For implementation and usage details, see:
 import functools
 import math
 from dataclasses import dataclass, replace
-from typing import Literal, Self, cast
+from typing import Literal, Self
 
 import torch
 from torch import nn
@@ -1227,7 +1227,7 @@ class ScalableEfficientNet1D(nn.Module):
                 # write into the unnormalized weight, since `weight` is recomputed
                 weight_parametrizations = get_weight_parametrizations(m)
                 assert weight_parametrizations is not None
-                original = cast(torch.Tensor, weight_parametrizations.original)
+                original = weight_parametrizations.original
                 nn.init.kaiming_normal_(original, mode="fan_out", nonlinearity="relu")
                 if isinstance(m.bias, torch.Tensor):
                     nn.init.zeros_(m.bias)

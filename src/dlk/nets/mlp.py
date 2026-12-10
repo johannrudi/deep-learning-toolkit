@@ -321,7 +321,7 @@ class MLPNet_MultIn(MLPNet):
 # --------------------------------------
 
 
-class SelfAttentionLayer(nn.MultiheadAttention):
+class SelfAttentionLayer(nn.Module):
     """Wrap multi-head self-attention with a simplified forward interface."""
 
     def __init__(
@@ -342,11 +342,12 @@ class SelfAttentionLayer(nn.MultiheadAttention):
         Returns:
             None.
         """
-        super().__init__(
-            embedding_size, n_heads, dropout=dropout, batch_first=True, **kwargs
-        )
+        super().__init__()
         # NOTE: initialization of parameters is done in constructor of
         # MultiheadAttention, which is calling _reset_parameters()
+        self.attention = nn.MultiheadAttention(
+            embedding_size, n_heads, dropout=dropout, batch_first=True, **kwargs
+        )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Apply self-attention to an input sequence.
@@ -357,7 +358,7 @@ class SelfAttentionLayer(nn.MultiheadAttention):
         Returns:
             Attention output tensor with the same shape as ``x``.
         """
-        y, _ = super().forward(x, x, x, need_weights=False)
+        y, _ = self.attention(x, x, x, need_weights=False)
         return y
 
 

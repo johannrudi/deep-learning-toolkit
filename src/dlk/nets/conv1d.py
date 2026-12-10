@@ -598,7 +598,7 @@ class ConvResNet(nn.Module):
 
         # apply convolutional layers
         for layer in self.conv_resnet:
-            h = cast(nn.Module, layer)(h)
+            h = layer(h)
 
         # return if nothing to do
         if self.mlp_resnet is None:
@@ -1329,19 +1329,19 @@ class ChannelLayerNorm(nn.LayerNorm):
     def __init__(self, num_channels: int, eps: float = 1e-6) -> None:
         super().__init__(num_channels, eps=eps)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, input: torch.Tensor) -> torch.Tensor:
         """Normalize an input tensor over its channels.
 
         Args:
-            x: Input tensor with shape ``(batch, channels, length)``.
+            input: Input tensor with shape ``(batch, channels, length)``.
 
         Returns:
             Normalized tensor with the shape of the input.
         """
-        assert 3 == x.dim() and x.size(1) == self.normalized_shape[0], (
-            f"Expect shape (batch, {self.normalized_shape[0]}, length), got {tuple(x.shape)}"
+        assert 3 == input.dim() and input.size(1) == self.normalized_shape[0], (
+            f"Expect shape (batch, {self.normalized_shape[0]}, length), got {tuple(input.shape)}"
         )
-        return super().forward(x.transpose(1, 2)).transpose(1, 2)
+        return super().forward(input.transpose(1, 2)).transpose(1, 2)
 
 
 class ConvNeXtBlock(UniversalMultiLevelBlock):
