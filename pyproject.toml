@@ -98,7 +98,7 @@ src_paths = ["src", "tests", "benchmarks"] # first-party code for import sorting
 testpaths = ["tests"]
 python_files = ["test_*.py", "bench_*.py"]
 python_functions = ["test", "bench_"]
-addopts = "-ra"
+addopts = "-ra"                            # show a summary for all tests, except for passed ones
 
 [tool.ruff]
 line-length = 88
