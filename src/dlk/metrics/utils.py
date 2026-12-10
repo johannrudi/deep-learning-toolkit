@@ -105,6 +105,7 @@ def resolve_limits(
         Per-dimension list of `(min, max)` tuples.
 
     Raises:
+        TypeError: If a per-dimension pair is not a sequence of real numbers.
         ValueError: If limits are malformed or invalid.
     """
     if limits is None:
@@ -135,12 +136,16 @@ def resolve_limits(
 
     resolved_limits: list[tuple[float, float]] = []
     for dim, bounds in enumerate(limits):
-        if not isinstance(bounds, Sequence) or len(bounds) != 2:
+        if not isinstance(bounds, Sequence):
+            raise TypeError(f"limits[{dim}] must be a (min, max) pair, got {bounds}.")
+        if len(bounds) != 2:
             raise ValueError(f"limits[{dim}] must be a (min, max) pair, got {bounds}.")
-        low_value = bounds[0]
-        high_value = bounds[1]
+        low_value, high_value = bounds
         if not isinstance(low_value, Real) or not isinstance(high_value, Real):
-            raise ValueError(f"limits[{dim}] must be a (min, max) pair, got {bounds}.")
+            raise TypeError(
+                f"limits[{dim}] must hold real numbers, got {type(low_value).__name__} "
+                f"and {type(high_value).__name__}."
+            )
         low = float(low_value)
         high = float(high_value)
         if low >= high:

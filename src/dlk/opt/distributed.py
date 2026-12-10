@@ -218,7 +218,7 @@ def _read_slurm_local_world_size(world_size: int) -> int:
     tasks_per_node = os.environ.get("SLURM_TASKS_PER_NODE")
     if tasks_per_node is not None:
         counts = _expand_slurm_tasks_per_node(tasks_per_node)
-        node_idx = int(os.environ.get("SLURM_NODEID", 0))
+        node_idx = int(os.environ.get("SLURM_NODEID", "0"))
         if 0 <= node_idx < len(counts):
             return max(1, counts[node_idx])
     return world_size
@@ -244,9 +244,11 @@ def _read_launcher_environment() -> tuple[int, int, int, int] | None:
     """
     if "RANK" in os.environ and "WORLD_SIZE" in os.environ:
         rank = int(os.environ["RANK"])
-        local_rank = int(os.environ.get("LOCAL_RANK", 0))
+        local_rank = int(os.environ.get("LOCAL_RANK", "0"))
         world_size = int(os.environ["WORLD_SIZE"])
-        local_world_size = int(os.environ.get("LOCAL_WORLD_SIZE", world_size))
+        local_world_size = int(
+            os.environ.get("LOCAL_WORLD_SIZE", os.environ["WORLD_SIZE"])
+        )
         return rank, local_rank, world_size, local_world_size
     if (
         "SLURM_PROCID" in os.environ
@@ -254,7 +256,7 @@ def _read_launcher_environment() -> tuple[int, int, int, int] | None:
         and "MASTER_PORT" in os.environ
     ):
         rank = int(os.environ["SLURM_PROCID"])
-        local_rank = int(os.environ.get("SLURM_LOCALID", 0))
+        local_rank = int(os.environ.get("SLURM_LOCALID", "0"))
         world_size = int(os.environ["SLURM_NTASKS"])
         local_world_size = _read_slurm_local_world_size(world_size)
         os.environ["RANK"] = str(rank)

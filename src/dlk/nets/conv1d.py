@@ -484,7 +484,7 @@ class ConvResNet(nn.Module):
         in_channels = out_channels
 
         # create convolutional residual blocks
-        layers = list()
+        layers = []
         for mult, kernel_size in zip(
             self.conv_resnet_params["channels_mult"], self.conv_resnet_params["kernels"]
         ):

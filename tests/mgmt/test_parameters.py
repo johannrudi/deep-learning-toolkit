@@ -137,10 +137,10 @@ def test_update_parameters_from_json_raises_for_invalid_json() -> None:
 
 
 def test_update_parameters_from_json_raises_for_non_dict_json() -> None:
-    """Raise ValueError when JSON does not decode to a dictionary."""
+    """Raise TypeError when JSON does not decode to a dictionary."""
     params = {"seed": 7}
 
-    with pytest.raises(ValueError, match="json_params must decode to a dictionary."):
+    with pytest.raises(TypeError, match="json_params must decode to a dictionary"):
         update_from_json(params, "[1, 2, 3]")
 
 

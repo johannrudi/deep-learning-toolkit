@@ -344,13 +344,15 @@ def train_batches(
         with record_function(RecordFunctionName.OPTIMIZER_ZERO):
             optimizer.zero_grad()
 
-        with record_function(RecordFunctionName.FORWARD):
-            with autocast_context(device, autocast_dtype):
-                # forward pass; unpack inputs tuple when applicable
-                outputs = net(*inputs) if isinstance(inputs, tuple) else net(inputs)
+        with (
+            record_function(RecordFunctionName.FORWARD),
+            autocast_context(device, autocast_dtype),
+        ):
+            # forward pass; unpack inputs tuple when applicable
+            outputs = net(*inputs) if isinstance(inputs, tuple) else net(inputs)
 
-                # calculate loss
-                loss = loss_fn(outputs, targets)
+            # calculate loss
+            loss = loss_fn(outputs, targets)
 
         # calculate derivatives (end AD)
         with record_function(RecordFunctionName.BACKWARD):

@@ -14,6 +14,7 @@ import or a missing `__main__` guard fails the suite rather than passing
 unnoticed.
 """
 
+import math
 import pathlib
 import subprocess
 import sys
@@ -36,6 +37,7 @@ def test_example_runs_as_a_script(filename: str) -> None:
 
     result = subprocess.run(
         [sys.executable, str(path)],
+        check=False,  # the assert below reports the output on failure
         capture_output=True,
         text=True,
         timeout=600,
@@ -51,8 +53,7 @@ def test_conditional_gan_example_reports_finite_losses() -> None:
     losses = example.main(n_epochs=1)
 
     assert set(losses) == {"g_loss", "d_pre_loss", "d_post_loss"}
-    assert all(value == value for value in losses.values())  # not NaN
-    assert all(abs(value) < float("inf") for value in losses.values())
+    assert all(math.isfinite(value) for value in losses.values())
 
 
 def test_replica_example_returns_one_sample_per_replica() -> None:

@@ -74,11 +74,11 @@ class LibraryLogFilter(logging.Filter):
         """
         name = record.name
         # match, for example, "matplotlib" and "matplotlib.submodule"
-        if name == self.library_prefix or name.startswith(self.library_prefix + "."):
-            # suppress records at or below the configured level
-            if record.levelno <= self.level:
-                return False
-        return True
+        in_library = name == self.library_prefix or name.startswith(
+            self.library_prefix + "."
+        )
+        # suppress records of the library at or below the configured level
+        return not (in_library and record.levelno <= self.level)
 
 
 def logging_set_up(

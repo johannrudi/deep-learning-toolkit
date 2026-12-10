@@ -317,7 +317,8 @@ def update_from_json(
         None: Updates ``params`` in place.
 
     Raises:
-        ValueError: If ``json_params`` cannot be parsed as a JSON dictionary.
+        ValueError: If ``json_params`` is not valid JSON.
+        TypeError: If ``json_params`` does not decode to a dictionary.
     """
     try:
         updates = json.loads(json_params)
@@ -325,7 +326,9 @@ def update_from_json(
         raise ValueError("json_params is not valid JSON.") from error
 
     if not isinstance(updates, dict):
-        raise ValueError("json_params must decode to a dictionary.")
+        raise TypeError(
+            f"json_params must decode to a dictionary, got {type(updates).__name__}."
+        )
 
     _update_nested_parameters(
         params=params, updates=updates, allow_new_keys=allow_new_keys

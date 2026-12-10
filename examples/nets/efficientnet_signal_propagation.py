@@ -142,7 +142,7 @@ def plot_network(
         mean_squares, channel_mean_squares = stream_statistics(net, x)
         positions = range(len(mean_squares))
         linestyle, marker = LINE_STYLES[name]
-        line_style = dict(linestyle=linestyle, marker=marker, markersize=4)
+        line_style = {"linestyle": linestyle, "marker": marker, "markersize": 4}
         axes[0].plot(positions, mean_squares, label=name, **line_style)
         axes[1].plot(positions, channel_mean_squares, **line_style)
 

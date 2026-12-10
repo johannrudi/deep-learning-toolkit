@@ -46,6 +46,7 @@ def test_example_saves_its_figures(filename: str, tmp_path: pathlib.Path) -> Non
 
     result = subprocess.run(
         [sys.executable, str(path), str(tmp_path), *arguments],
+        check=False,  # the assert below reports the output on failure
         capture_output=True,
         text=True,
         timeout=600,

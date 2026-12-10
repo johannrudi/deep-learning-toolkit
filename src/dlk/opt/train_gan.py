@@ -417,24 +417,26 @@ def _train_step_discriminator(
     with record_function(RecordFunctionName.D_OPTIMIZER_ZERO):
         d_optimizer.zero_grad()
 
-    with record_function(RecordFunctionName.D_FORWARD):
-        with autocast_context(device, autocast_dtype):
-            # generate outputs with `g_net` without tracking gradients
-            # NOTE: `no_grad` (not `.detach()`) keeps a DDP-wrapped `g_net` from arming
-            #       its gradient reducer for a backward pass that never happens
-            # NOTE: `.clone()` copies the output out of the CUDA-graph memory pool
-            #       (compile modes "reduce-overhead", "max-autotune"); otherwise
-            #       the next compiled call starts a new generation and overwrites it
-            with torch.no_grad():
-                x_gen = g_net(y_data, z).clone()
+    with (
+        record_function(RecordFunctionName.D_FORWARD),
+        autocast_context(device, autocast_dtype),
+    ):
+        # generate outputs with `g_net` without tracking gradients
+        # NOTE: `no_grad` (not `.detach()`) keeps a DDP-wrapped `g_net` from arming
+        #       its gradient reducer for a backward pass that never happens
+        # NOTE: `.clone()` copies the output out of the CUDA-graph memory pool
+        #       (compile modes "reduce-overhead", "max-autotune"); otherwise
+        #       the next compiled call starts a new generation and overwrites it
+        with torch.no_grad():
+            x_gen = g_net(y_data, z).clone()
 
-            # evaluate discriminator
-            d_outputs_gen = d_net(x_gen, y_data)
-            d_outputs_data = d_net(x_data, y_data)
+        # evaluate discriminator
+        d_outputs_gen = d_net(x_gen, y_data)
+        d_outputs_data = d_net(x_data, y_data)
 
-            # evaluate discriminator loss
-            # NOTE: output must have correct sign for minimization
-            d_loss, d_loss_g = loss_fn(d_outputs_gen, d_outputs_data)
+        # evaluate discriminator loss
+        # NOTE: output must have correct sign for minimization
+        d_loss, d_loss_g = loss_fn(d_outputs_gen, d_outputs_data)
 
     # evaluate the regularizer in full precision, unless `autocast_d_reg_fn` opts out
     # NOTE: gradient penalties double-backward through the critic here;
@@ -535,18 +537,20 @@ def _train_step_generator(
     for p in d_params:
         p.requires_grad_(False)
     try:
-        with record_function(RecordFunctionName.G_FORWARD):
-            with autocast_context(device, autocast_dtype):
-                # generate outputs with `g_net`
-                x_gen = g_net(y_data, z)
+        with (
+            record_function(RecordFunctionName.G_FORWARD),
+            autocast_context(device, autocast_dtype),
+        ):
+            # generate outputs with `g_net`
+            x_gen = g_net(y_data, z)
 
-                # evaluate discriminator
-                d_outputs_gen = d_module(x_gen, y_data)
+            # evaluate discriminator
+            d_outputs_gen = d_module(x_gen, y_data)
 
-                # evaluate discriminator loss
-                # NOTE: pass only generated outputs for generator steps
-                g_loss, _ = loss_fn(d_outputs_gen, None)
-                loss = g_loss
+            # evaluate discriminator loss
+            # NOTE: pass only generated outputs for generator steps
+            g_loss, _ = loss_fn(d_outputs_gen, None)
+            loss = g_loss
 
         # calculate derivatives (end AD)
         with record_function(RecordFunctionName.G_BACKWARD):

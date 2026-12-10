@@ -271,7 +271,7 @@ def round_repeats(repeats: int, depth_coefficient: float) -> int:
     """
     if not depth_coefficient:
         return repeats
-    return int(math.ceil(depth_coefficient * repeats))
+    return math.ceil(depth_coefficient * repeats)
 
 
 # --------------------------------------

@@ -270,7 +270,7 @@ class UNetXd_2025(nn.Module):
             zip(down_levels_channels, down_level_kernels)
         ):
             _indent = l * "  "
-            level = list()
+            level = []
             # add sequence of layers
             ch_in_all = [ch_in] + channels[:-1]  # input channels of all layers
             ch_out_all = channels  # output channels of all layers
@@ -332,7 +332,7 @@ class UNetXd_2025(nn.Module):
         ):
             l = n_levels - 1 - l_inv
             _indent = l * "  "
-            level = list()
+            level = []
             # set channels of corresponding down level `l`
             ch_down_inv = list(reversed(down_levels_channels[l]))
             # add upsample layer
@@ -414,7 +414,7 @@ class UNetXd_2025(nn.Module):
         # input layer
         h = self.input_block(x)
         # downsample levels
-        h_down = list()
+        h_down = []
         for level in self.down_levels.children():
             for block in level.children():
                 h = block(h)
