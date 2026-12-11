@@ -2,7 +2,14 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# Agent logs of the impl-feature skill
+# Generated files
+/.benchmarks/
+
+# Temporary files
+/SCRATCH/
+
+# Agent logs
+/.agents/logs/
 /logs/impl/
 
 #
