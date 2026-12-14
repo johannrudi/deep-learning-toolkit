@@ -24,7 +24,7 @@ def least_squares_loss_fn(
         d_outputs_gen: Discriminator outputs for generated samples. Pass during
             discriminator and generator updates.
         d_outputs_data: Discriminator outputs for real samples. Pass during
-            discriminator updates; set to ``None`` for generator-only updates.
+            discriminator updates; set to `None` for generator-only updates.
         gen_label: Target label, b, assigned to generated data for discriminator loss.
         data_label: Target label, a, assigned to real data for discriminator loss.
 
@@ -32,7 +32,7 @@ def least_squares_loss_fn(
         tuple[Tensor, Tensor | None]: A tuple containing:
             - The total least-squares loss to minimize.
             - The generated-sample least-squares term when both inputs are provided,
-              otherwise ``None`` for generator-only updates.
+              otherwise `None` for generator-only updates.
     """
     assert d_outputs_gen is not None
     device = d_outputs_gen.device

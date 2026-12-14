@@ -514,7 +514,7 @@ class TransformerNet(nn.Module):
         """Return the shape of one input sample, excluding the batch dimension.
 
         Returns:
-            The 1D shape ``(input_seq_size,)``; the network has no channel
+            The 1D shape `(input_seq_size,)`; the network has no channel
             argument, and `forward` accepts the single-channel 3D form as an
             alias of this one.
         """
@@ -524,7 +524,7 @@ class TransformerNet(nn.Module):
         """Return the shape of one output sample, excluding the batch dimension.
 
         Returns:
-            The 1D shape ``(output_size,)``, read from the head.
+            The 1D shape `(output_size,)`, read from the head.
         """
         return (self.head.out_features,)
 
@@ -633,7 +633,7 @@ class ChannelWiseTransformerNet(nn.Module):
         """Return the shape of one input sample, excluding the batch dimension.
 
         Returns:
-            The 2D shape ``(input_channels, input_seq_size)``.
+            The 2D shape `(input_channels, input_seq_size)`.
         """
         return (self.input_channels, self.input_seq_size)
 
@@ -641,6 +641,6 @@ class ChannelWiseTransformerNet(nn.Module):
         """Return the shape of one output sample, excluding the batch dimension.
 
         Returns:
-            The 1D shape ``(output_size,)``, read from the head.
+            The 1D shape `(output_size,)`, read from the head.
         """
         return (self.head.out_features,)

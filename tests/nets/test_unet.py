@@ -17,7 +17,7 @@ from dlk.nets.unet import (
 
 
 def test_unet2d_2025_forward_output_shape() -> None:
-    """Validate output shape for ``UNet2d_2025``."""
+    """Validate output shape for `UNet2d_2025`."""
     net = UNet2d_2025(
         1,
         1,
@@ -32,7 +32,7 @@ def test_unet2d_2025_forward_output_shape() -> None:
 
 
 def test_unet1d_2021_forward_output_shape() -> None:
-    """Validate output shape for ``UNet1d_2021``."""
+    """Validate output shape for `UNet1d_2021`."""
     net = UNet1d_2021(1, 1, channel_mult=(1, 2, 4))
     x = torch.ones((1, 1, 16))
 
@@ -42,7 +42,7 @@ def test_unet1d_2021_forward_output_shape() -> None:
 
 
 def test_unet2d_2021_forward_output_shape() -> None:
-    """Validate output shape for ``UNet2d_2021``."""
+    """Validate output shape for `UNet2d_2021`."""
     net = UNet2d_2021(1, 1, channel_mult=(1, 2, 4))
     x = torch.ones((1, 1, 16, 16))
 
@@ -52,7 +52,7 @@ def test_unet2d_2021_forward_output_shape() -> None:
 
 
 def test_unet2d_2021_idd_forward_output_shape() -> None:
-    """Validate output shape for ``UNet2d_2021_idd`` with timestep input."""
+    """Validate output shape for `UNet2d_2021_idd` with timestep input."""
     net = UNet2d_2021_idd(1, 1, channel_mult=(1, 2, 4))
     x = torch.ones((1, 1, 16, 16))
     t = torch.tensor([0.1])
@@ -63,7 +63,7 @@ def test_unet2d_2021_idd_forward_output_shape() -> None:
 
 
 def test_encodernet1d_2021_forward_output_shape() -> None:
-    """Validate output shape for ``EncoderNet1d_2021``."""
+    """Validate output shape for `EncoderNet1d_2021`."""
     net = EncoderNet1d_2021(1, 1, channel_mult=(1, 1, 1))
     x = torch.ones((1, 1, 16))
 
@@ -73,7 +73,7 @@ def test_encodernet1d_2021_forward_output_shape() -> None:
 
 
 def test_decodernet1d_2021_forward_output_shape() -> None:
-    """Validate output shape for ``DecoderNet1d_2021``."""
+    """Validate output shape for `DecoderNet1d_2021`."""
     net = DecoderNet1d_2021(1, 1, channel_mult=(1, 1, 1))
     x = torch.ones((1, 1, 4))
 

@@ -4,7 +4,7 @@
 
 """Provide spectral normalization helpers for weighted layers.
 
-See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`` (decisions 11
+See `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md` (decisions 11
 and 15).
 """
 
@@ -27,7 +27,7 @@ def get_weight_parametrizations(
         layer: Layer whose weight may be parametrized.
 
     Returns:
-        The weight's parametrization list, or ``None`` if `layer.weight` has none.
+        The weight's parametrization list, or `None` if `layer.weight` has none.
     """
     if not parametrize.is_parametrized(layer, "weight"):
         return None
@@ -42,7 +42,7 @@ def get_spectral_norm(layer: nn.Module) -> tuple[_SpectralNorm, torch.Tensor] | 
         layer: Layer that may be wrapped with `parametrizations.spectral_norm`.
 
     Returns:
-        The spectral-norm parametrization and the trainable weight, or ``None``
+        The spectral-norm parametrization and the trainable weight, or `None`
         if `layer.weight` is not spectrally normalized.
     """
     weight_parametrizations = get_weight_parametrizations(layer)
@@ -74,13 +74,13 @@ class DepthwiseSpectralNorm(nn.Module):
 
     Divide the whole weight by one scalar, $\max_{c, \omega} |\hat w_c(\omega)|$,
     where $\hat w_c$ is the DFT of channel $c$'s filter, zero-padded to $n$ =
-    ``dft_length`` points; the channels keep their relative gains. With circular
+    `dft_length` points; the channels keep their relative gains. With circular
     padding at input length $n$, the layer's operator norm is exactly 1.
     Otherwise it is at most $1 / (1 - (k - 1)\pi / n)$ for kernel size $k$
     (Bernstein's inequality), i.e., at most about 1.24 for $k = 5$ and $n = 64$; stride
     only lowers it.
 
-    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``, decision 11.
+    See `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`, decision 11.
 
     Args:
         dft_length: Number of DFT points $n$; at least the kernel size.
@@ -95,7 +95,7 @@ class DepthwiseSpectralNorm(nn.Module):
         """Return the weight divided by its largest DFT magnitude.
 
         Args:
-            weight: Depthwise convolution weight of shape ``(C, 1, k)``.
+            weight: Depthwise convolution weight of shape `(C, 1, k)`.
 
         Returns:
             The normalized weight, of the same shape.
@@ -121,7 +121,7 @@ def get_depthwise_spectral_norm(layer: nn.Module) -> DepthwiseSpectralNorm | Non
         layer: Layer that may be wrapped with :class:`DepthwiseSpectralNorm`.
 
     Returns:
-        The parametrization, or ``None`` if `layer.weight` has none.
+        The parametrization, or `None` if `layer.weight` has none.
     """
     weight_parametrizations = get_weight_parametrizations(layer)
     if weight_parametrizations is None:
@@ -136,7 +136,7 @@ def set_depthwise_spectral_norm(layer: nn.Module, dft_length: int = 64) -> nn.Mo
     """Wrap a depthwise convolution with :class:`DepthwiseSpectralNorm`, once.
 
     Args:
-        layer: Depthwise ``nn.Conv1d``, with ``groups == in_channels == out_channels``.
+        layer: Depthwise `nn.Conv1d`, with `groups == in_channels == out_channels`.
         dft_length: Number of DFT points; at least the kernel size.
 
     Returns:

@@ -35,13 +35,13 @@ def wasserstein_loss_fn(
         d_outputs_gen: Critic outputs for generated samples. Pass during
             critic and generator updates.
         d_outputs_data: Critic outputs for real samples. Pass during
-            critic updates; set to ``None`` for generator-only updates.
+            critic updates; set to `None` for generator-only updates.
 
     Returns:
         tuple[Tensor, Tensor | None]: A tuple containing:
             - The total critic loss term to minimize.
             - The generated-sample score term when both inputs are provided,
-              otherwise ``None`` for generator-only updates.
+              otherwise `None` for generator-only updates.
 
     References:
         Villani, "Optimal Transport: Old and New", Springer 2009.

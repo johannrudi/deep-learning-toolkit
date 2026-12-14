@@ -79,7 +79,7 @@ def test_round_repeats_rounds_up_fractional_depth() -> None:
 
 
 def test_squeeze_excitation1d_bottleneck_matches_explicit_channels() -> None:
-    """Pin ``SqueezeExcitation1DLinear`` projection widths to the explicit constructor args."""
+    """Pin `SqueezeExcitation1DLinear` projection widths to the explicit constructor args."""
     se = SqueezeExcitation1DLinear(channels=24, squeeze_channels=6)
 
     assert isinstance(se.reduce, torch.nn.Linear)
@@ -137,7 +137,7 @@ def test_mbconv1d_se_bottleneck_uses_pre_expansion_channels() -> None:
 
 
 def test_mbconv1d_forward_output_shape_with_expansion_and_stride() -> None:
-    """Run ``MBConv1D`` with expansion and stride and validate output shape."""
+    """Run `MBConv1D` with expansion and stride and validate output shape."""
     config = MBConvConfig(
         kernel_size=3,
         stride=2,
@@ -155,7 +155,7 @@ def test_mbconv1d_forward_output_shape_with_expansion_and_stride() -> None:
 
 
 def test_mbconv1d_forward_output_shape_with_residual_connection() -> None:
-    """Run ``MBConv1D`` with a residual connection and validate output shape."""
+    """Run `MBConv1D` with a residual connection and validate output shape."""
     config = MBConvConfig(
         kernel_size=3,
         stride=1,
@@ -174,7 +174,7 @@ def test_mbconv1d_forward_output_shape_with_residual_connection() -> None:
 
 
 def test_fusedmbconv1d_forward_output_shape_with_expansion_and_stride() -> None:
-    """Run ``FusedMBConv1D`` with expansion and stride and validate output shape."""
+    """Run `FusedMBConv1D` with expansion and stride and validate output shape."""
     config = MBConvConfig(
         kernel_size=3,
         stride=2,
@@ -192,7 +192,7 @@ def test_fusedmbconv1d_forward_output_shape_with_expansion_and_stride() -> None:
 
 
 def test_fusedmbconv1d_forward_output_shape_with_residual_connection() -> None:
-    """Run ``FusedMBConv1D`` with a residual connection and validate output shape."""
+    """Run `FusedMBConv1D` with a residual connection and validate output shape."""
     config = MBConvConfig(
         kernel_size=3,
         stride=1,
@@ -226,7 +226,7 @@ def test_fusedmbconv1d_raises_for_se_ratio() -> None:
 
 
 def test_efficientnet_v1_b0_forward_output_shape() -> None:
-    """Run ``EfficientNetV1B0`` and validate logits shape."""
+    """Run `EfficientNetV1B0` and validate logits shape."""
     net = EfficientNetV1B0(input_length=320, num_classes=3)
     x = torch.randn(2, 320)
 
@@ -236,14 +236,14 @@ def test_efficientnet_v1_b0_forward_output_shape() -> None:
 
 
 def test_efficientnet_v1_b0_has_expected_block_count() -> None:
-    """Pin ``EfficientNetV1B0`` to the published 16-block layout."""
+    """Pin `EfficientNetV1B0` to the published 16-block layout."""
     net = EfficientNetV1B0(input_length=320)
 
     assert len(net.blocks) == 16
 
 
 def test_efficientnet_v2_s_forward_output_shape() -> None:
-    """Run ``EfficientNetV2S`` and validate logits shape."""
+    """Run `EfficientNetV2S` and validate logits shape."""
     net = EfficientNetV2S(input_length=320, num_classes=3)
     x = torch.randn(2, 320)
 
@@ -253,7 +253,7 @@ def test_efficientnet_v2_s_forward_output_shape() -> None:
 
 
 def test_efficientnet_v2_s_has_expected_block_count() -> None:
-    """Pin ``EfficientNetV2S`` to the published 40-block layout."""
+    """Pin `EfficientNetV2S` to the published 40-block layout."""
     net = EfficientNetV2S(input_length=320)
 
     assert len(net.blocks) == 40
@@ -287,11 +287,11 @@ _BATCH_NORM_KEYS = (
 
 
 def _summarize_state_dict(net: nn.Module) -> list[str]:
-    """Summarize the ``state_dict`` keys and shapes of a network, one line per module.
+    """Summarize the `state_dict` keys and shapes of a network, one line per module.
 
-    A line reads ``"<module>: <name>(<shape>) ..."``, in ``state_dict`` order. A
-    module whose entries are exactly those of a ``BatchNorm1d`` with ``C``
-    channels reads ``"<module>: batch_norm(C)"``.
+    A line reads `"<module>: <name>(<shape>) ..."`, in `state_dict` order. A
+    module whose entries are exactly those of a `BatchNorm1d` with `C`
+    channels reads `"<module>: batch_norm(C)"`.
 
     Args:
         net: Network to summarize.
@@ -319,7 +319,7 @@ BB0Variant = type[EfficientNetV1BB0] | type[EfficientNetV2BB0]
 
 
 def _build_bb0(net_cls: BB0Variant) -> ScalableEfficientNet1D:
-    """Build a BB0 variant with fixed sizes for the ``state_dict`` constants."""
+    """Build a BB0 variant with fixed sizes for the `state_dict` constants."""
     return net_cls(input_channels=1, input_length=32, num_classes=3)
 
 
@@ -504,7 +504,7 @@ STATE_DICT_SUMMARIES: dict[str, list[str]] = {
 
 @pytest.mark.parametrize("net_cls", [EfficientNetV1BB0, EfficientNetV2BB0])
 def test_efficientnet_state_dict_keys_and_shapes_unchanged(net_cls: BB0Variant) -> None:
-    """Freeze the ``state_dict`` keys and shapes, so checkpoints keep loading."""
+    """Freeze the `state_dict` keys and shapes, so checkpoints keep loading."""
     expected = STATE_DICT_SUMMARIES[net_cls.__name__]
 
     summary = _summarize_state_dict(_build_bb0(net_cls))
@@ -1195,7 +1195,7 @@ def test_preset_output_depends_on_input_amplitude(
 def _print_state_dict_summaries() -> None:
     """Regenerate :data:`STATE_DICT_SUMMARIES` and print it as a dict literal.
 
-    Run ``uv run --no-sync python tests/nets/test_efficientnet1d.py``.
+    Run `uv run --no-sync python tests/nets/test_efficientnet1d.py`.
     """
     print("STATE_DICT_SUMMARIES: dict[str, list[str]] = {")
     for net_cls in (EfficientNetV1BB0, EfficientNetV2BB0):

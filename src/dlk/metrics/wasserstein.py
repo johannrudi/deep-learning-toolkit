@@ -22,22 +22,22 @@ def sinkhorn_cost(
     r"""Compute entropic OT cost between two uniform empirical measures.
 
     Args:
-        x: Source samples with shape ``[N, D]``.
-        y: Target samples with shape ``[M, D]``.
+        x: Source samples with shape `[N, D]`.
+        y: Target samples with shape `[M, D]`.
         epsilon: Positive entropy regularization strength.
         n_iters: Number of Sinkhorn fixed-point iterations.
         p: Ground-cost mode passed to `pairwise_distances`.
-            Use ``1`` for Euclidean distance and ``2`` for squared Euclidean distance.
+            Use `1` for Euclidean distance and `2` for squared Euclidean distance.
 
     Returns:
         A scalar tensor equal to :math:`OT_{\epsilon}(P, Q)`.
 
     Raises:
-        ValueError: If ``x`` or ``y`` is not 2D.
-        ValueError: If ``x`` or ``y`` has zero rows.
-        ValueError: If ``x`` and ``y`` do not share the same feature dimension.
-        ValueError: If ``epsilon <= 0``.
-        ValueError: If ``n_iters < 1``.
+        ValueError: If `x` or `y` is not 2D.
+        ValueError: If `x` or `y` has zero rows.
+        ValueError: If `x` and `y` do not share the same feature dimension.
+        ValueError: If `epsilon <= 0`.
+        ValueError: If `n_iters < 1`.
     """
     if x.ndim != 2:
         raise ValueError(f"x must be 2D with shape [N, D], got shape {tuple(x.shape)}")
@@ -104,17 +104,17 @@ def sinkhorn_divergence(
     :math:`S_{\epsilon}(P,Q)=OT_{\epsilon}(P,Q)-0.5\,OT_{\epsilon}(P,P)-0.5\,OT_{\epsilon}(Q,Q)`.
 
     Args:
-        x: Source samples with shape ``[N, D]``.
-        y: Target samples with shape ``[M, D]``.
+        x: Source samples with shape `[N, D]`.
+        y: Target samples with shape `[M, D]`.
         epsilon: Positive entropy regularization strength.
         n_iters: Number of Sinkhorn fixed-point iterations for each OT term.
         p: Ground-cost mode passed to `pairwise_distances`.
-            Use ``1`` for Euclidean distance and ``2`` for squared Euclidean distance.
+            Use `1` for Euclidean distance and `2` for squared Euclidean distance.
 
     Returns:
-        A tuple ``(divergence, cost)`` where:
-            - ``divergence`` is :math:`S_{\epsilon}(P,Q)`.
-            - ``cost`` is :math:`OT_{\epsilon}(P,Q)`.
+        A tuple `(divergence, cost)` where:
+            - `divergence` is :math:`S_{\epsilon}(P,Q)`.
+            - `cost` is :math:`OT_{\epsilon}(P,Q)`.
 
     Raises:
         ValueError: If any validation in `sinkhorn_cost` fails.

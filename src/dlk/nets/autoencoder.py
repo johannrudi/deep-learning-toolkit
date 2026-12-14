@@ -30,7 +30,7 @@ class Autoencoder(nn.Module):
         self.output_layer_transformation = output_layer_transformation
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Apply the autoencoder mapping ``y = d_net(e_net(x))``.
+        """Apply the autoencoder mapping `y = d_net(e_net(x))`.
 
         Args:
             x: Input tensor.
@@ -45,7 +45,7 @@ class Autoencoder(nn.Module):
         return y
 
     def encode(self, x: torch.Tensor) -> torch.Tensor:
-        """Apply the encoder mapping ``z = e_net(x)``.
+        """Apply the encoder mapping `z = e_net(x)`.
 
         Args:
             x: Input tensor.
@@ -56,7 +56,7 @@ class Autoencoder(nn.Module):
         return self.e_net(x)
 
     def decode(self, z: torch.Tensor) -> torch.Tensor:
-        """Apply the decoder mapping ``y = d_net(z)``.
+        """Apply the decoder mapping `y = d_net(z)`.
 
         Args:
             z: Latent representation tensor.

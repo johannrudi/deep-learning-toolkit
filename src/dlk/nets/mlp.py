@@ -66,16 +66,16 @@ class MLPNet(nn.Module):
         input_size: Length of flattened input vectors.
         output_size: Length of output vectors.
         input_layer_activation: Activation factory after the input layer, or
-            ``False`` for no activation.
-        input_layer_kwargs: Optional keyword arguments passed to input ``nn.Linear``.
+            `False` for no activation.
+        input_layer_kwargs: Optional keyword arguments passed to input `nn.Linear`.
         hidden_layers_sizes: Width of each hidden layer.
         hidden_layers_activation: Activation factory, called once per hidden
-            layer; ``True`` for ReLU, ``False`` for no activation.
-        hidden_layers_kwargs: Optional keyword arguments passed to hidden ``nn.Linear``.
-        use_dropout: Dropout probability for hidden layers, or ``False`` to disable.
+            layer; `True` for ReLU, `False` for no activation.
+        hidden_layers_kwargs: Optional keyword arguments passed to hidden `nn.Linear`.
+        use_dropout: Dropout probability for hidden layers, or `False` to disable.
         output_layer_activation: Activation factory after the output layer, or
-            ``False`` for no activation.
-        output_layer_kwargs: Optional keyword arguments passed to output ``nn.Linear``.
+            `False` for no activation.
+        output_layer_kwargs: Optional keyword arguments passed to output `nn.Linear`.
     """
 
     def __init__(
@@ -138,11 +138,11 @@ class MLPNet(nn.Module):
         """Apply the network to an input tensor.
 
         Args:
-            x: Input tensor with shape ``(batch, input_size)`` or any higher-ndim
+            x: Input tensor with shape `(batch, input_size)` or any higher-ndim
                 shape that can be flattened over non-batch dimensions.
 
         Returns:
-            Output tensor with shape ``(batch, output_size)``.
+            Output tensor with shape `(batch, output_size)`.
         """
         # flatten inputs
         if 2 < x.dim():
@@ -161,7 +161,7 @@ class MLPNet(nn.Module):
         """Return the shape of one input sample, excluding the batch dimension.
 
         Returns:
-            The 1D shape ``(input_size,)``, which `forward` also accepts as any
+            The 1D shape `(input_size,)`, which `forward` also accepts as any
             higher-ndim shape it can flatten to that width.
         """
         return (self.input_size,)
@@ -170,7 +170,7 @@ class MLPNet(nn.Module):
         """Return the shape of one output sample, excluding the batch dimension.
 
         Returns:
-            The 1D shape ``(output_size,)``.
+            The 1D shape `(output_size,)`.
         """
         return (self.output_size,)
 
@@ -207,17 +207,17 @@ class MLPNet_MultIn(MLPNet):
         input_size: Total size of flattened input vectors after concatenation.
         output_size: Length of output vectors.
         input_layer_activation: Activation factory after the input layer, or
-            ``False`` for no activation.
-        input_layer_kwargs: Optional keyword arguments passed to input ``nn.Linear``.
+            `False` for no activation.
+        input_layer_kwargs: Optional keyword arguments passed to input `nn.Linear`.
         hidden_input_sizes: Extra features concatenated before each hidden block.
         hidden_layers_sizes: Width of each hidden layer.
         hidden_layers_activation: Activation factory, called once per hidden
-            layer; ``True`` for ReLU, ``False`` for no activation.
-        hidden_layers_kwargs: Optional keyword arguments passed to hidden ``nn.Linear``.
-        use_dropout: Dropout probability for hidden layers, or ``False`` to disable.
+            layer; `True` for ReLU, `False` for no activation.
+        hidden_layers_kwargs: Optional keyword arguments passed to hidden `nn.Linear`.
+        use_dropout: Dropout probability for hidden layers, or `False` to disable.
         output_layer_activation: Activation factory after the output layer, or
-            ``False`` for no activation.
-        output_layer_kwargs: Optional keyword arguments passed to output ``nn.Linear``.
+            `False` for no activation.
+        output_layer_kwargs: Optional keyword arguments passed to output `nn.Linear`.
     """
 
     def __init__(
@@ -285,11 +285,11 @@ class MLPNet_MultIn(MLPNet):
 
         Args:
             *x: Positional input tensors concatenated after flattening.
-            **h_kwargs: Optional tensors named ``h0``, ``h1``, ... concatenated
+            **h_kwargs: Optional tensors named `h0`, `h1`, ... concatenated
                 before matching hidden block indices.
 
         Returns:
-            Output tensor with shape ``(batch, output_size)``.
+            Output tensor with shape `(batch, output_size)`.
         """
         # concatenate inputs; flatten inputs
         assert 0 < len(x)
@@ -337,7 +337,7 @@ class SelfAttentionLayer(nn.Module):
             embedding_size: Embedding dimension expected by attention.
             n_heads: Number of attention heads.
             dropout: Dropout probability for attention weights.
-            **kwargs: Additional ``nn.MultiheadAttention`` keyword arguments.
+            **kwargs: Additional `nn.MultiheadAttention` keyword arguments.
 
         Returns:
             None.
@@ -353,10 +353,10 @@ class SelfAttentionLayer(nn.Module):
         """Apply self-attention to an input sequence.
 
         Args:
-            x: Input tensor with shape ``(batch, sequence, embedding_size)``.
+            x: Input tensor with shape `(batch, sequence, embedding_size)`.
 
         Returns:
-            Attention output tensor with the same shape as ``x``.
+            Attention output tensor with the same shape as `x`.
         """
         y, _ = self.attention(x, x, x, need_weights=False)
         return y
@@ -378,11 +378,11 @@ class AttentionBlock(nn.Module):
     Args:
         embedding_size: Input embedding dimension.
         attention_layer_n_heads: Number of heads in self-attention.
-        output_embedding_size: Output embedding dimension; defaults to ``embedding_size``.
+        output_embedding_size: Output embedding dimension; defaults to `embedding_size`.
         activation_layer_size: Width of the feed-forward hidden layer.
-        activation: Activation factory for the feed-forward layer; ``True`` for
-            ReLU, ``False`` for no activation.
-        block_kwargs: Optional keyword arguments passed to ``nn.Linear`` layers.
+        activation: Activation factory for the feed-forward layer; `True` for
+            ReLU, `False` for no activation.
+        block_kwargs: Optional keyword arguments passed to `nn.Linear` layers.
         dropout: Dropout probability used in the feed-forward path.
         enable_spectral_norm: Whether to wrap linear layers with spectral normalization.
     """
@@ -450,7 +450,7 @@ class AttentionBlock(nn.Module):
             *x: Input tensors concatenated along feature dimensions.
 
         Returns:
-            Tensor with shape ``(batch, output_embedding_size, input_size)``.
+            Tensor with shape `(batch, output_embedding_size, input_size)`.
         """
         embed_dim, input_dim = 1, 2
 
@@ -509,40 +509,40 @@ class ResidualBlock(nn.Module):
         linear_0 -> [normalization -> linear_1] -> [activation -> dropout -> linear_2]
 
     An optional skip branch adds the input to the output of the main branch,
-    through a linear layer when the sizes differ, and ``skip_scale`` scales the
+    through a linear layer when the sizes differ, and `skip_scale` scales the
     sum. During training, drop path (stochastic depth) then drops the main branch
-    for each sample with probability ``drop_path``. All layers act on the last
+    for each sample with probability `drop_path`. All layers act on the last
     dimension, so every embedding of a sample passes through the same layers.
 
     Spectral normalization alone does not bound the Lipschitz constant of the
     block, because normalization layers have no bound; a bounded block needs
-    ``normalization=False``.
+    `normalization=False`.
 
     Args:
         input_size: Size of the last dimension of the input; `forward`
             concatenates several input tensors along it.
         output_size: Size of the last dimension of the output; defaults to
-            ``input_size``.
+            `input_size`.
         normalization: Factory that builds the normalization layer from its size;
-            ``True`` for ``nn.LayerNorm``, ``False`` to drop the normalization and
+            `True` for `nn.LayerNorm`, `False` to drop the normalization and
             the linear layer after it.
         normalization_size: Size of the normalization; defaults to
-            ``input_size``. Requires normalization.
-        activation: Activation factory; ``True`` for GELU, ``False`` to drop the
+            `input_size`. Requires normalization.
+        activation: Activation factory; `True` for GELU, `False` to drop the
             activation and the linear layer after it.
         activation_size: Size of the activation; defaults to four times
-            ``normalization_size``, or four times ``input_size`` without
+            `normalization_size`, or four times `input_size` without
             normalization. Requires activation.
-        dropout: Dropout probability after the activation; ``0`` disables dropout.
-        skip_connection: If ``True``, add a residual skip branch.
-        skip_scale: Factor that scales the sum of both branches; ``1`` gives the
-            standard residual sum, ``0.5`` the average, and ``1 / sqrt(2)``
+        dropout: Dropout probability after the activation; `0` disables dropout.
+        skip_connection: If `True`, add a residual skip branch.
+        skip_scale: Factor that scales the sum of both branches; `1` gives the
+            standard residual sum, `0.5` the average, and `1 / sqrt(2)`
             preserves the variance of two independent branches.
         drop_path: Probability of dropping the main branch of a sample during
-            training; ``0`` disables drop path. Requires the skip branch.
-        enable_spectral_norm: If ``True``, wrap every linear layer of the block,
+            training; `0` disables drop path. Requires the skip branch.
+        enable_spectral_norm: If `True`, wrap every linear layer of the block,
             including the skip linear, with `parametrizations.spectral_norm`.
-        linear_kwargs: Optional keyword arguments for every ``nn.Linear`` of the
+        linear_kwargs: Optional keyword arguments for every `nn.Linear` of the
             block, including the skip linear.
 
     References:
@@ -651,12 +651,12 @@ class ResidualBlock(nn.Module):
         r"""Apply the residual block to one or more tensors.
 
         Args:
-            *x: One or more tensors with shape ``(batch, embedding, ...)``,
+            *x: One or more tensors with shape `(batch, embedding, ...)`,
                 flattened from the third dimension on and concatenated along it
-                to ``input_size``.
+                to `input_size`.
 
         Returns:
-            Output tensor with shape ``(batch, embedding, output_size)``.
+            Output tensor with shape `(batch, embedding, output_size)`.
         """
         # NOTE: embed_dim = 1
         size_dim = 2
@@ -737,36 +737,36 @@ class MLPResNet(nn.Module):
         https://arxiv.org/abs/2006.04710
 
     Args:
-        input_size: Input feature size, or ``(input_size, input_layer_out_size)``.
+        input_size: Input feature size, or `(input_size, input_layer_out_size)`.
         output_size: Length of output vectors.
         embedding_size: Number of embeddings used across residual stages.
         input_layer_activation: Activation factory after the input layer, or
-            ``False`` for no activation.
-        input_layer_kwargs: Optional keyword arguments passed to input ``nn.Linear``.
+            `False` for no activation.
+        input_layer_kwargs: Optional keyword arguments passed to input `nn.Linear`.
         attention_blocks_n_heads: Number of attention heads per residual stage.
         attention_blocks_activation_size: Feed-forward hidden width inside attention blocks.
         attention_blocks_activation: Activation factory of the attention
-            feed-forward layers; ``True`` for GELU, ``False`` for no activation.
+            feed-forward layers; `True` for GELU, `False` for no activation.
         attention_blocks_kwargs: Optional keyword arguments for attention block linears.
-        residual_blocks_sizes: Per-block sizes ``(in_size, norm_size, act_size, [out_size])``,
-            passed to `ResidualBlock` as ``input_size``, ``normalization_size``,
-            ``activation_size``, and ``output_size``; ``out_size`` defaults to
-            ``in_size``.
+        residual_blocks_sizes: Per-block sizes `(in_size, norm_size, act_size, [out_size])`,
+            passed to `ResidualBlock` as `input_size`, `normalization_size`,
+            `activation_size`, and `output_size`; `out_size` defaults to
+            `in_size`.
         residual_blocks_activation: Activation factory of the residual blocks;
-            ``True`` for GELU, ``False`` to drop the activation and the linear
+            `True` for GELU, `False` to drop the activation and the linear
             layer after it.
         residual_blocks_skip_scale: Factor that scales the sum of the skip and
-            main branches of each residual block; ``1`` gives the standard
-            residual sum, ``0.5`` the average.
+            main branches of each residual block; `1` gives the standard
+            residual sum, `0.5` the average.
         residual_blocks_kwargs: Optional keyword arguments for residual block linears.
         dropout: Dropout probability of the attention and residual blocks in
-            ``[0, 1)``; ``0`` disables dropout.
+            `[0, 1)`; `0` disables dropout.
         enable_spectral_norm: Whether to wrap every linear layer, including input,
             embedding, and output layers, with spectral normalization; attention
-            projections inside ``nn.MultiheadAttention`` stay unwrapped.
+            projections inside `nn.MultiheadAttention` stay unwrapped.
         output_layer_activation: Activation factory after the output layer, or
-            ``False`` for no activation.
-        output_layer_kwargs: Optional keyword arguments passed to output ``nn.Linear``.
+            `False` for no activation.
+        output_layer_kwargs: Optional keyword arguments passed to output `nn.Linear`.
     """
 
     def __init__(
@@ -908,11 +908,11 @@ class MLPResNet(nn.Module):
 
         Args:
             *x: Positional input tensors concatenated after flattening.
-            **h_kwargs: Optional tensors named ``h{idx}`` or ``h_all`` supplied
+            **h_kwargs: Optional tensors named `h{idx}` or `h_all` supplied
                 to residual/attention blocks.
 
         Returns:
-            Output tensor with shape ``(batch, output_size)``.
+            Output tensor with shape `(batch, output_size)`.
         """
         # concatenate inputs; flatten inputs
         assert 0 < len(x)
@@ -983,7 +983,7 @@ class MLPResNet(nn.Module):
         """Return the shape of one input sample, excluding the batch dimension.
 
         Returns:
-            The 1D shape ``(input_size,)``, which is the summed width of the
+            The 1D shape `(input_size,)`, which is the summed width of the
             positional inputs `forward` flattens and concatenates.
         """
         return (self.input_size,)
@@ -992,7 +992,7 @@ class MLPResNet(nn.Module):
         """Return the shape of one output sample, excluding the batch dimension.
 
         Returns:
-            The 1D shape ``(output_size,)``.
+            The 1D shape `(output_size,)`.
         """
         return (self.output_size,)
 

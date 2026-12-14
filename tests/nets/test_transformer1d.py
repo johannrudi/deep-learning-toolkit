@@ -8,7 +8,7 @@ from dlk.nets.transformer1d import ChannelWiseTransformerNet, TransformerNet
 
 
 def test_transformer_net_forward_output_shape() -> None:
-    """Run a forward pass for ``TransformerNet`` and validate output shape."""
+    """Run a forward pass for `TransformerNet` and validate output shape."""
     batch_size = 4
     input_size = 1000
     output_size = 2
@@ -27,7 +27,7 @@ def test_transformer_net_forward_output_shape() -> None:
 
 
 def test_channel_wise_transformer_net_forward_output_shape() -> None:
-    """Run a forward pass for ``ChannelWiseTransformerNet`` and validate output shape."""
+    """Run a forward pass for `ChannelWiseTransformerNet` and validate output shape."""
     batch_size = 4
     input_channels = 3
     input_size = 1000

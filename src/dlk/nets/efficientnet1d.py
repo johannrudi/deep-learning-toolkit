@@ -51,7 +51,7 @@ from dlk.nets.utils import NormalizationFactory, set_init_parameters
 class MBConvConfig:
     """Store one MBConv or Fused-MBConv block configuration.
 
-    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`.
 
     Attributes:
         kernel_size: Convolution kernel size for the block's spatial filter.
@@ -233,7 +233,7 @@ def round_channels(
 ) -> int:
     """Scale and round a channel count under compound scaling.
 
-    Direct port of upstream ``round_channels`` without the 0.9-safeguard branch.
+    Direct port of upstream `round_channels` without the 0.9-safeguard branch.
 
     Args:
         channels: Base channel count before width scaling.
@@ -260,7 +260,7 @@ def round_channels(
 def round_repeats(repeats: int, depth_coefficient: float) -> int:
     """Scale and round a stage repeat count under compound scaling.
 
-    Direct port of upstream ``round_repeats``.
+    Direct port of upstream `round_repeats`.
 
     Args:
         repeats: Base number of blocks in the stage.
@@ -283,7 +283,7 @@ def round_repeats(repeats: int, depth_coefficient: float) -> int:
 class ConvNorm:
     """Store the bias of one convolution and the normalization after it.
 
-    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`.
 
     Attributes:
         normalization: Normalization factory, or `None` for no normalization.
@@ -305,7 +305,7 @@ CONV_NORM_GROUP_BIAS = ConvNorm(functools.partial(nn.GroupNorm, 1), bias=True)
 class MBConvStyle:
     """Store the design choices of every `MBConv1D` block of a network.
 
-    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`.
 
     Attributes:
         pre_normalization: Normalization of the block input inside the
@@ -340,7 +340,7 @@ class MBConvStyle:
 class FusedMBConvStyle:
     """Store the design choices of every `FusedMBConv1D` block of a network.
 
-    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`.
 
     Attributes:
         pre_normalization: Normalization of the block input inside the
@@ -395,7 +395,7 @@ class NetStyle:
 
     The default `NetStyle()` builds the EfficientNet from the original papers.
 
-    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`.
 
     Attributes:
         mbconv: Style of every `MBConv1D` block.
@@ -541,7 +541,7 @@ def _create_net_style_sn_pre_gn(
     and regularize with drop path (`dropout_mode="drop_path"`). A larger `eps` floors the normalization, whose gain is then at most
     $\max\lvert\gamma\rvert / \sqrt{\varepsilon}$.
 
-    See ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``.
+    See `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`.
 
     Args:
         eps: GroupNorm's `eps`; `1e-5` is GroupNorm's default. The value `1e-4`
@@ -1043,7 +1043,7 @@ class FusedMBConv1D(nn.Module):
 class ScalableEfficientNet1D(nn.Module):
     """Compound-scalable EfficientNet classifier for 1D time-series inputs.
 
-    Builds stem, stages, and head from a list of ``StageConfig`` values,
+    Builds stem, stages, and head from a list of `StageConfig` values,
     applying EfficientNet width and depth compound scaling.
     """
 
@@ -1326,7 +1326,7 @@ class ScalableEfficientNet1D(nn.Module):
 def get_efficientnet_v1_b0_config() -> list[StageConfig]:
     """Return the canonical EfficientNetV1-B0 stage layout for 1D convolutions.
 
-    Decoded from upstream ``v1_b0_block_str``. All stages use ``MBConv1D``.
+    Decoded from upstream `v1_b0_block_str`. All stages use `MBConv1D`.
 
     Returns:
         list[StageConfig]: Ordered stage configs (16 blocks total).
@@ -1856,8 +1856,8 @@ class EfficientNetV1L2(ScalableEfficientNet1D):
 def get_efficientnet_v2_b_config() -> list[StageConfig]:
     """Return the canonical EfficientNetV2-B base stage layout for 1D convolutions.
 
-    Decoded from upstream ``v2_base_block``. Stages 1-3 use ``FusedMBConv1D``
-    without squeeze-and-excitation; stages 4-6 use ``MBConv1D`` with SE.
+    Decoded from upstream `v2_base_block`. Stages 1-3 use `FusedMBConv1D`
+    without squeeze-and-excitation; stages 4-6 use `MBConv1D` with SE.
     Shared by V2-B0 through V2-B3 under compound scaling.
 
     Returns:
@@ -2142,8 +2142,8 @@ class EfficientNetV2B3(ScalableEfficientNet1D):
 def get_efficientnet_v2_s_config() -> list[StageConfig]:
     """Return the canonical EfficientNetV2-S stage layout for 1D convolutions.
 
-    Decoded from upstream ``v2_s_block``. Stages 1-3 use ``FusedMBConv1D``
-    without squeeze-and-excitation; stages 4-6 use ``MBConv1D`` with SE.
+    Decoded from upstream `v2_s_block`. Stages 1-3 use `FusedMBConv1D`
+    without squeeze-and-excitation; stages 4-6 use `MBConv1D` with SE.
 
     Returns:
         list[StageConfig]: Ordered stage configs (40 blocks total).
@@ -2227,8 +2227,8 @@ def get_efficientnet_v2_s_config() -> list[StageConfig]:
 def get_efficientnet_v2_m_config() -> list[StageConfig]:
     """Return the canonical EfficientNetV2-M stage layout for 1D convolutions.
 
-    Decoded from upstream ``v2_m_block``. Stages 1-3 use ``FusedMBConv1D``;
-    stages 4-7 use ``MBConv1D`` with SE.
+    Decoded from upstream `v2_m_block`. Stages 1-3 use `FusedMBConv1D`;
+    stages 4-7 use `MBConv1D` with SE.
 
     Returns:
         list[StageConfig]: Ordered stage configs (57 blocks total).
@@ -2324,8 +2324,8 @@ def get_efficientnet_v2_m_config() -> list[StageConfig]:
 def get_efficientnet_v2_l_config() -> list[StageConfig]:
     """Return the canonical EfficientNetV2-L stage layout for 1D convolutions.
 
-    Decoded from upstream ``v2_l_block``. Stages 1-3 use ``FusedMBConv1D``;
-    stages 4-7 use ``MBConv1D`` with SE.
+    Decoded from upstream `v2_l_block`. Stages 1-3 use `FusedMBConv1D`;
+    stages 4-7 use `MBConv1D` with SE.
 
     Returns:
         list[StageConfig]: Ordered stage configs (79 blocks total).
@@ -2421,8 +2421,8 @@ def get_efficientnet_v2_l_config() -> list[StageConfig]:
 def get_efficientnet_v2_xl_config() -> list[StageConfig]:
     """Return the canonical EfficientNetV2-XL stage layout for 1D convolutions.
 
-    Decoded from upstream ``v2_xl_block``. Stages 1-3 use ``FusedMBConv1D``;
-    stages 4-7 use ``MBConv1D`` with SE.
+    Decoded from upstream `v2_xl_block`. Stages 1-3 use `FusedMBConv1D`;
+    stages 4-7 use `MBConv1D` with SE.
 
     Returns:
         list[StageConfig]: Ordered stage configs (100 blocks total).

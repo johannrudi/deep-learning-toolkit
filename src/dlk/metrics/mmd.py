@@ -15,17 +15,17 @@ def rbf_kernel(x: torch.Tensor, y: torch.Tensor, sigma: float) -> torch.Tensor:
     """Compute an RBF kernel matrix between two sets of vectors.
 
     Args:
-        x: Source tensor with shape ``[N, D]``.
-        y: Target tensor with shape ``[M, D]``.
+        x: Source tensor with shape `[N, D]`.
+        y: Target tensor with shape `[M, D]`.
         sigma: Positive kernel bandwidth.
 
     Returns:
-        A kernel matrix with shape ``[N, M]``.
+        A kernel matrix with shape `[N, M]`.
 
     Raises:
-        ValueError: If ``x`` or ``y`` is not 2D.
-        ValueError: If ``x`` and ``y`` do not share feature dimension ``D``.
-        ValueError: If ``sigma`` is not positive.
+        ValueError: If `x` or `y` is not 2D.
+        ValueError: If `x` and `y` do not share feature dimension `D`.
+        ValueError: If `sigma` is not positive.
     """
     if x.ndim != 2:
         raise ValueError(f"x must be 2D with shape [N, D], got shape {tuple(x.shape)}")
@@ -56,21 +56,21 @@ def mmd2_rbf(
     """Compute MMD² with an RBF kernel.
 
     Args:
-        x: First sample matrix with shape ``[N, D]``.
-        y: Second sample matrix with shape ``[M, D]``.
-        sigma: RBF bandwidth. If ``None``, estimate via median heuristic.
-        biased: If ``True``, use the biased estimator. If ``False``, use the
+        x: First sample matrix with shape `[N, D]`.
+        y: Second sample matrix with shape `[M, D]`.
+        sigma: RBF bandwidth. If `None`, estimate via median heuristic.
+        biased: If `True`, use the biased estimator. If `False`, use the
             unbiased estimator.
         median_heuristic_max_samples: Maximum number of pooled samples used to
-            estimate ``sigma`` when ``sigma is None``.
+            estimate `sigma` when `sigma is None`.
 
     Returns:
         A scalar tensor with the estimated MMD² value.
 
     Raises:
         ValueError: If sample matrices are empty.
-        ValueError: If ``median_heuristic_max_samples`` is not positive.
-        ValueError: If ``sigma`` is provided and not positive.
+        ValueError: If `median_heuristic_max_samples` is not positive.
+        ValueError: If `sigma` is provided and not positive.
         ValueError: If unbiased estimation is requested with fewer than 2
             samples in either set.
     """
@@ -132,20 +132,20 @@ def mmd2_rbf_multi_sigma(
     """Compute multi-kernel MMD² by averaging across RBF bandwidths.
 
     Args:
-        x: First sample matrix with shape ``[N, D]``.
-        y: Second sample matrix with shape ``[M, D]``.
-        sigmas: Sequence of positive RBF bandwidths. If ``None``, use default
-            values ``[0.1, 0.2, 0.4, 0.8]``.
-        biased: If ``True``, use biased estimator per kernel.
+        x: First sample matrix with shape `[N, D]`.
+        y: Second sample matrix with shape `[M, D]`.
+        sigmas: Sequence of positive RBF bandwidths. If `None`, use default
+            values `[0.1, 0.2, 0.4, 0.8]`.
+        biased: If `True`, use biased estimator per kernel.
 
     Returns:
-        A tuple ``(mmd2_multi, mmd2_single)`` where ``mmd2_multi`` is the
-        averaged scalar MMD² and ``mmd2_single`` contains per-bandwidth scalar
+        A tuple `(mmd2_multi, mmd2_single)` where `mmd2_multi` is the
+        averaged scalar MMD² and `mmd2_single` contains per-bandwidth scalar
         MMD² values.
 
     Raises:
-        ValueError: If ``sigmas`` is empty.
-        ValueError: If any ``sigma`` in ``sigmas`` is not positive.
+        ValueError: If `sigmas` is empty.
+        ValueError: If any `sigma` in `sigmas` is not positive.
     """
     # set default sigmas
     if sigmas is None:

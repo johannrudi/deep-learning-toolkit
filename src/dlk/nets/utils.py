@@ -122,7 +122,7 @@ def _resolve_nonlinearity(
         default: Fallback nonlinearity when the name is unsupported.
 
     Returns:
-        Valid nonlinearity literal accepted by ``torch.nn.init.calculate_gain``.
+        Valid nonlinearity literal accepted by `torch.nn.init.calculate_gain`.
     """
     normalized_name = (
         "relu"
@@ -141,7 +141,7 @@ def get_gain(
     """Calculate the gain for parameter initialization.
 
     Args:
-        activation: Activation-like value used by the layer, or ``None``.
+        activation: Activation-like value used by the layer, or `None`.
         default: Fallback gain mode when activation lookup fails.
 
     Returns:
@@ -250,7 +250,7 @@ def get_parameters(net: nn.Module) -> tuple[int, int, PrettyTable]:
 
     Returns:
         Tuple containing trainable parameter count, non-trainable parameter
-        count, and a formatted ``PrettyTable`` summary.
+        count, and a formatted `PrettyTable` summary.
     """
     table = PrettyTable(["Module name", "Num. parameters", "Trainable"])
     table.align["Module name"] = "l"
@@ -283,7 +283,7 @@ def count_trainable_parameters(net: nn.Module) -> int:
         net: Network to inspect.
 
     Returns:
-        Number of parameters with ``requires_grad=True``.
+        Number of parameters with `requires_grad=True`.
     """
     assert isinstance(net, nn.Module), "Expected 'net' to be an nn.Module."
     return sum(

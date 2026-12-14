@@ -22,13 +22,13 @@ def hinge_loss_fn(
         d_outputs_gen: Discriminator outputs for generated samples. Pass during
             discriminator and generator updates.
         d_outputs_data: Discriminator outputs for real samples. Pass during
-            discriminator updates; set to ``None`` for generator-only updates.
+            discriminator updates; set to `None` for generator-only updates.
 
     Returns:
         tuple[Tensor, Tensor | None]: A tuple containing:
             - The total hinge loss to minimize.
             - The generated-sample hinge term when both inputs are provided,
-              otherwise ``None`` for generator-only updates.
+              otherwise `None` for generator-only updates.
     """
     assert d_outputs_gen is not None
 

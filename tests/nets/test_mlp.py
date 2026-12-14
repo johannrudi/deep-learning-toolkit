@@ -11,7 +11,7 @@ from dlk.nets.mlp import AttentionBlock, MLPNet, MLPNet_MultIn, MLPResNet, Resid
 
 
 def test_mlpnet_forward_with_hidden_activation() -> None:
-    """Run a forward pass for ``MLPNet`` with hidden-layer activation."""
+    """Run a forward pass for `MLPNet` with hidden-layer activation."""
     net = MLPNet(4, 3, hidden_layers_activation=nn.SiLU)
     x = torch.tensor([[1.0, -1.0, 1.0, -1.0]])
 
@@ -21,7 +21,7 @@ def test_mlpnet_forward_with_hidden_activation() -> None:
 
 
 def test_mlpnet_forward_with_input_activation() -> None:
-    """Run a forward pass for ``MLPNet`` with an input-layer activation."""
+    """Run a forward pass for `MLPNet` with an input-layer activation."""
     net = MLPNet(4, 3, input_layer_activation=nn.SiLU)
     x = torch.randn(8, 4)
 
@@ -43,7 +43,7 @@ def test_mlpnet_output_sigmoid_maps_values_to_unit_interval() -> None:
 
 
 def test_mlpnet_multin_forward_with_two_inputs() -> None:
-    """Run a forward pass for ``MLPNet_MultIn`` with two input tensors."""
+    """Run a forward pass for `MLPNet_MultIn` with two input tensors."""
     net = MLPNet_MultIn(4 + 2, 3)
     x0 = torch.tensor([[1.0, -1.0, 1.0, -1.0]])
     x1 = torch.tensor([[2.0, -2.0]])
@@ -54,7 +54,7 @@ def test_mlpnet_multin_forward_with_two_inputs() -> None:
 
 
 def test_mlpnet_multin_forward_with_hidden_inputs() -> None:
-    """Run ``MLPNet_MultIn`` with hidden inputs injected into selected blocks."""
+    """Run `MLPNet_MultIn` with hidden inputs injected into selected blocks."""
     net = MLPNet_MultIn(
         4 + 2,
         3,
@@ -72,7 +72,7 @@ def test_mlpnet_multin_forward_with_hidden_inputs() -> None:
 
 
 def test_residual_block_forward_single_embedding() -> None:
-    """Run ``ResidualBlock`` for a single embedding channel."""
+    """Run `ResidualBlock` for a single embedding channel."""
     net = ResidualBlock(4)
     x = torch.tensor([[[1.0, -1.0, 1.0, -1.0]]])
 
@@ -82,7 +82,7 @@ def test_residual_block_forward_single_embedding() -> None:
 
 
 def test_residual_block_forward_multiple_embeddings() -> None:
-    """Run ``ResidualBlock`` for multiple embedding channels."""
+    """Run `ResidualBlock` for multiple embedding channels."""
     net = ResidualBlock(4)
     x = torch.randn(1, 2, 4)
 
@@ -92,7 +92,7 @@ def test_residual_block_forward_multiple_embeddings() -> None:
 
 
 def test_residual_block_forward_with_skip_connection_and_concat_input() -> None:
-    """Run ``ResidualBlock`` with concatenated inputs and output-size projection."""
+    """Run `ResidualBlock` with concatenated inputs and output-size projection."""
     net = ResidualBlock(4 + 4, 3)
     x0 = torch.tensor([[[1.0, -1.0, 1.0, -1.0]]])
     x1 = torch.tensor([[[5.0, -5.0, 5.0, -5.0]]])
@@ -103,7 +103,7 @@ def test_residual_block_forward_with_skip_connection_and_concat_input() -> None:
 
 
 def test_attention_block_forward() -> None:
-    """Run ``AttentionBlock`` with valid head/embedding dimensions."""
+    """Run `AttentionBlock` with valid head/embedding dimensions."""
     net = AttentionBlock(embedding_size=6, attention_layer_n_heads=3)
     x = torch.randn(1, 6, 4)
 
@@ -113,7 +113,7 @@ def test_attention_block_forward() -> None:
 
 
 def test_mlpresnet_single_input_forward() -> None:
-    """Run ``MLPResNet`` for a single-input residual network."""
+    """Run `MLPResNet` for a single-input residual network."""
     net = MLPResNet(
         4,
         10,
@@ -127,7 +127,7 @@ def test_mlpresnet_single_input_forward() -> None:
 
 
 def test_mlpresnet_multi_input_and_hidden_input_forward() -> None:
-    """Run ``MLPResNet`` with multiple inputs and block-specific hidden tensors."""
+    """Run `MLPResNet` with multiple inputs and block-specific hidden tensors."""
     net = MLPResNet(
         (4 + 2, 8),
         10,
@@ -144,7 +144,7 @@ def test_mlpresnet_multi_input_and_hidden_input_forward() -> None:
 
 
 def test_mlpresnet_forward_with_attention_blocks() -> None:
-    """Run ``MLPResNet`` when attention blocks are enabled."""
+    """Run `MLPResNet` when attention blocks are enabled."""
     net = MLPResNet(
         4,
         10,

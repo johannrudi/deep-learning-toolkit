@@ -23,7 +23,7 @@ from dlk.nets.conv1d import (
 
 
 def test_convnet_forward_output_shape() -> None:
-    """Run a forward pass for ``ConvNet`` and validate output shape."""
+    """Run a forward pass for `ConvNet` and validate output shape."""
     input_channels = 1
     input_length = 16
     net = ConvNet(
@@ -66,7 +66,7 @@ def test_convnet_adaptive_pooling_accepts_any_length() -> None:
 
 
 def test_convnet_flat_width_without_dense_layers() -> None:
-    """Validate the output width of a ``ConvNet`` without dense layers."""
+    """Validate the output width of a `ConvNet` without dense layers."""
     net = ConvNet(
         input_channels=2,
         hidden_conv_layers_channels=(4, 6),
@@ -82,7 +82,7 @@ def test_convnet_flat_width_without_dense_layers() -> None:
 
 
 def test_convnet_activation_flags() -> None:
-    """Validate that ``True`` gives ReLU and ``False`` no activation."""
+    """Validate that `True` gives ReLU and `False` no activation."""
     net = ConvNet(
         input_channels=1,
         input_length=8,
@@ -103,7 +103,7 @@ def test_convnet_activations_are_not_shared() -> None:
 
 
 def test_convnet_rejects_invalid_activation() -> None:
-    """Reject module instances, and ``True`` where there is no default."""
+    """Reject module instances, and `True` where there is no default."""
     with pytest.raises(TypeError, match="hidden_conv_layers_activation"):
         ConvNet(1, hidden_conv_layers_activation=nn.ReLU())
     with pytest.raises(ValueError, match="output_layer_activation"):
@@ -138,13 +138,13 @@ def test_convnet_rejects_invalid_activation() -> None:
     ],
 )
 def test_convnet_rejects_invalid_args(kwargs: dict[str, Any], message: str) -> None:
-    """Reject invalid arguments with ``ValueError``."""
+    """Reject invalid arguments with `ValueError`."""
     with pytest.raises(ValueError, match=message):
         ConvNet(input_channels=1, **kwargs)
 
 
 def test_convnet_input_checks() -> None:
-    """Validate the checks of the input shape in ``forward``."""
+    """Validate the checks of the input shape in `forward`."""
     net = ConvNet(input_channels=2, input_length=16)
     with pytest.raises(AssertionError, match="input length"):
         net(torch.randn(1, 2, 15))
@@ -213,7 +213,7 @@ def test_convnet_spectral_norm_wraps_every_layer() -> None:
     ],
 )
 def test_conv1d_output_length_matches_conv1d(conv_kwargs: dict[str, Any]) -> None:
-    """Validate ``conv1d_output_length`` against ``nn.Conv1d``."""
+    """Validate `conv1d_output_length` against `nn.Conv1d`."""
     input_length, kernel_size = 23, 4
     conv = nn.Conv1d(1, 1, kernel_size, **conv_kwargs)
     y = conv(torch.randn(1, 1, input_length))
@@ -221,7 +221,7 @@ def test_conv1d_output_length_matches_conv1d(conv_kwargs: dict[str, Any]) -> Non
 
 
 def test_convresnet_forward_without_mlp_head() -> None:
-    """Validate ``ConvResNet`` output shape when only conv blocks are enabled."""
+    """Validate `ConvResNet` output shape when only conv blocks are enabled."""
     batch_size = 4
     input_channels = 1
     input_length = 64
@@ -246,7 +246,7 @@ def test_convresnet_forward_without_mlp_head() -> None:
 
 
 def test_convresnet_forward_with_mlp_head() -> None:
-    """Validate ``ConvResNet`` output shape when an ``MLPResNet`` head is enabled."""
+    """Validate `ConvResNet` output shape when an `MLPResNet` head is enabled."""
     batch_size = 4
     input_channels = 1
     input_length = 64
@@ -277,7 +277,7 @@ def test_convresnet_forward_with_mlp_head() -> None:
 
 
 def test_convresnet_forward_with_hidden_inputs() -> None:
-    """Validate ``ConvResNet`` output shape when hidden inputs are passed to MLP blocks."""
+    """Validate `ConvResNet` output shape when hidden inputs are passed to MLP blocks."""
     batch_size = 4
     input_channels = 1
     input_length = 64
@@ -313,7 +313,7 @@ def test_convresnet_forward_with_hidden_inputs() -> None:
 
 
 def test_multilevel_block_forward_shapes_without_scaling() -> None:
-    """Validate ``UniversalMultiLevelBlock`` shapes for level blocks without resizing."""
+    """Validate `UniversalMultiLevelBlock` shapes for level blocks without resizing."""
     batch_size = 4
     input_channels = 16
     input_length = 64
@@ -426,7 +426,7 @@ def test_multilevel_block_resolve_output_length_matches_forward(
     conv_kwargs: dict | None,
     scale_factor: float | None,
 ) -> None:
-    """Validate that ``resolve_output_length`` predicts the output length."""
+    """Validate that `resolve_output_length` predicts the output length."""
     net = UniversalMultiLevelBlock(
         input_channels=4,
         kernel_size=kernel_size,
@@ -439,7 +439,7 @@ def test_multilevel_block_resolve_output_length_matches_forward(
 
 
 def test_convresnet_input_length_sets_mlp_input_size() -> None:
-    """Validate that ``input_length`` derives the input size of the MLP head."""
+    """Validate that `input_length` derives the input size of the MLP head."""
     input_length = 30
     channels_mult = [4, 8]
     mlp_resnet_params = {
@@ -464,13 +464,13 @@ def test_convresnet_input_length_sets_mlp_input_size() -> None:
 
 
 def test_convresnet_rejects_unknown_params() -> None:
-    """Reject keys of ``conv_resnet_params`` that the network would ignore."""
+    """Reject keys of `conv_resnet_params` that the network would ignore."""
     with pytest.raises(ValueError, match="conv_kwargs"):
         ConvResNet(1, conv_resnet_params={"conv_kwargs": {}})
 
 
 def test_convresnet_input_length_checks() -> None:
-    """Validate the checks of ``input_length`` against sizes and inputs."""
+    """Validate the checks of `input_length` against sizes and inputs."""
     conv_resnet_params = {"channels_mult": [4, 8], "kernels": [3, 3]}
     net = ConvResNet(1, conv_resnet_params=conv_resnet_params, input_length=64)
     assert net.resolve_output_shape() == (8, 16)
@@ -494,7 +494,7 @@ def test_convresnet_input_length_checks() -> None:
 
 
 def test_multilevel_block_scale_factor_and_stride() -> None:
-    """Validate the coupling of ``scale_factor`` and the stride."""
+    """Validate the coupling of `scale_factor` and the stride."""
     net = UniversalMultiLevelBlock(
         input_channels=8, kernel_size=3, scale_factor=0.5, conv_kwargs={"stride": 2}
     )
@@ -546,7 +546,7 @@ def test_multilevel_block_rejects_channels_without_operation() -> None:
 
 
 def test_multilevel_block_forward_shapes_with_downsampling() -> None:
-    """Validate ``UniversalMultiLevelBlock`` shapes when downsampling is enabled."""
+    """Validate `UniversalMultiLevelBlock` shapes when downsampling is enabled."""
     batch_size = 4
     input_channels = 16
     input_length = 64
@@ -583,7 +583,7 @@ def test_multilevel_block_forward_shapes_with_downsampling() -> None:
 
 
 def test_multilevel_block_forward_shapes_with_upsampling() -> None:
-    """Validate ``UniversalMultiLevelBlock`` shapes when upsampling is enabled."""
+    """Validate `UniversalMultiLevelBlock` shapes when upsampling is enabled."""
     batch_size = 4
     input_channels = 16
     input_length = 64
@@ -611,7 +611,7 @@ def test_multilevel_block_forward_shapes_with_upsampling() -> None:
 
 
 def test_channel_layer_norm_normalizes_each_position_over_channels() -> None:
-    """Validate ``ChannelLayerNorm`` against statistics over the channels."""
+    """Validate `ChannelLayerNorm` against statistics over the channels."""
     x = torch.randn(4, 8, 32)
     norm = ChannelLayerNorm(8)
     y = norm(x)
@@ -623,7 +623,7 @@ def test_channel_layer_norm_normalizes_each_position_over_channels() -> None:
 @pytest.mark.filterwarnings("ignore:Using padding='same' with even kernel:UserWarning")
 @pytest.mark.parametrize("kernel_size", [7, 4])
 def test_convnext_block_keeps_input_shape(kernel_size: int) -> None:
-    """Validate that ``ConvNeXtBlock`` keeps channels and length."""
+    """Validate that `ConvNeXtBlock` keeps channels and length."""
     x = torch.randn(4, 16, 63)
     net = ConvNeXtBlock(input_channels=16, kernel_size=kernel_size)
     y = net(x)
@@ -631,7 +631,7 @@ def test_convnext_block_keeps_input_shape(kernel_size: int) -> None:
 
 
 def test_convnext_block_layers() -> None:
-    """Validate the layers of ``ConvNeXtBlock`` and that it starts as the identity."""
+    """Validate the layers of `ConvNeXtBlock` and that it starts as the identity."""
     x = torch.randn(4, 16, 64)
     net = ConvNeXtBlock(input_channels=16, conv_kwargs={"padding_mode": "replicate"})
     conv_0 = cast(nn.Conv1d, net.block.conv_0)

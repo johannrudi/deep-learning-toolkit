@@ -25,7 +25,7 @@ class DataEmbedding(nn.Module):
         Args:
             input_size: Size of input feature vectors.
             output_size: Size of output embedding vectors.
-            scale_outputs: Whether to scale outputs by ``sqrt(output_size)``.
+            scale_outputs: Whether to scale outputs by `sqrt(output_size)`.
 
         Returns:
             None.
@@ -42,10 +42,10 @@ class DataEmbedding(nn.Module):
         """Map input features into embedding coordinates.
 
         Args:
-            x: Input tensor with shape ``(..., input_size)``.
+            x: Input tensor with shape `(..., input_size)`.
 
         Returns:
-            Output tensor with shape ``(..., output_size)``.
+            Output tensor with shape `(..., output_size)`.
         """
         assert 1 <= x.dim(), f"{x.dim()=}"
         assert x.size(-1) == self.embedding.in_features, (
@@ -123,10 +123,10 @@ class PositionalEmbedding(nn.Module):
         """Add positional embeddings to input embeddings.
 
         Args:
-            x: Tensor with shape ``(batch_size, sequence_length, embedding_size)``.
+            x: Tensor with shape `(batch_size, sequence_length, embedding_size)`.
 
         Returns:
-            Tensor with the same shape as ``x``.
+            Tensor with the same shape as `x`.
         """
         assert 3 == x.dim(), f"{x.dim()=}"
         assert x.size(-1) == self.pos_embedding.size(-1), (
@@ -166,11 +166,11 @@ class Transformer1d0dModel(nn.Module):
             n_decoder_layers: Number of transformer decoder layers.
             feedforward_size: Size of transformer feedforward layers.
             transformer_activation: Activation factory of the transformer
-                feedforward blocks; ``True`` for ReLU. ``nn.Transformer`` copies
+                feedforward blocks; `True` for ReLU. `nn.Transformer` copies
                 the module into each layer and requires an activation.
-            transformer_kwargs: Additional keyword arguments for ``nn.Transformer``.
+            transformer_kwargs: Additional keyword arguments for `nn.Transformer`.
             output_layer_activation: Activation factory applied at model output,
-                or ``False`` for no activation.
+                or `False` for no activation.
             use_dropout: Dropout probability used by positional and transformer blocks.
 
         Returns:
@@ -232,12 +232,12 @@ class Transformer1d0dModel(nn.Module):
         """Apply the transformer model.
 
         Args:
-            x_src: Source tensor with shape ``(batch_size, src_sequence, src_size)``.
-            x_trg: Target tensor with shape ``(batch_size, 1, trg_size)``.
-            **kwargs: Additional keyword arguments passed to ``nn.Transformer``.
+            x_src: Source tensor with shape `(batch_size, src_sequence, src_size)`.
+            x_trg: Target tensor with shape `(batch_size, 1, trg_size)`.
+            **kwargs: Additional keyword arguments passed to `nn.Transformer`.
 
         Returns:
-            Model output with shape ``(batch_size, trg_size)``.
+            Model output with shape `(batch_size, trg_size)`.
         """
         # create a zero target during inference if target input is omitted
         if x_trg is None:
@@ -271,8 +271,8 @@ class Transformer1d0dModel(nn.Module):
         """Encode source inputs with the transformer encoder.
 
         Args:
-            x_src: Source tensor with shape ``(batch_size, src_sequence, src_size)``.
-            **kwargs: Additional keyword arguments for ``TransformerEncoder``.
+            x_src: Source tensor with shape `(batch_size, src_sequence, src_size)`.
+            **kwargs: Additional keyword arguments for `TransformerEncoder`.
 
         Returns:
             Encoded source representation.
@@ -287,9 +287,9 @@ class Transformer1d0dModel(nn.Module):
         """Decode target inputs conditioned on encoded source states.
 
         Args:
-            x_trg: Target tensor with shape ``(batch_size, trg_sequence, trg_size)``.
-            h_src: Encoded source representation from ``encode``.
-            **kwargs: Additional keyword arguments for ``TransformerDecoder``.
+            x_trg: Target tensor with shape `(batch_size, trg_sequence, trg_size)`.
+            h_src: Encoded source representation from `encode`.
+            **kwargs: Additional keyword arguments for `TransformerDecoder`.
 
         Returns:
             Decoded target representation.

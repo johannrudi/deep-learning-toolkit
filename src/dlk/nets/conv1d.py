@@ -40,14 +40,14 @@ def conv1d_output_length(
 ) -> int:
     """Return the output sequence length of a 1D convolution.
 
-    Follows the length arithmetic of ``nn.Conv1d``, which also accepts a
+    Follows the length arithmetic of `nn.Conv1d`, which also accepts a
     one-element tuple for each integer argument.
 
     Args:
         input_length: Sequence length of the input tensor.
         kernel_size: Kernel size of the convolution.
         stride: Stride of the convolution.
-        padding: Padding of the convolution, or ``"same"`` or ``"valid"``.
+        padding: Padding of the convolution, or `"same"` or `"valid"`.
         dilation: Dilation of the convolution.
 
     Returns:
@@ -83,43 +83,43 @@ class ConvNet(nn.Module):
             -> [dense -> activation -> dropout] x m -> [output -> activation]
 
     The first dense layer takes the flattened output of the convolution layers,
-    whose size the network derives from ``pool_conv_output_size``, which fixes
-    the length after pooling, or else from ``input_length``.
+    whose size the network derives from `pool_conv_output_size`, which fixes
+    the length after pooling, or else from `input_length`.
 
     Args:
         input_channels: Number of input channels.
-        input_length: Expected sequence length, or ``None`` to disable checks;
+        input_length: Expected sequence length, or `None` to disable checks;
           required by dense layers without pooling.
         hidden_conv_layers_channels: Output channels of each convolution layer.
         hidden_conv_layers_channels_mult: Output channels of each convolution
-          layer as multiples of ``input_channels``, an alternative to
-          ``hidden_conv_layers_channels``; defaults to ``(8, 16, 32)``.
+          layer as multiples of `input_channels`, an alternative to
+          `hidden_conv_layers_channels`; defaults to `(8, 16, 32)`.
         hidden_conv_layers_kernels: Kernel size of each convolution layer.
         hidden_conv_layers_strides: Stride of each convolution layer; defaults
-          to the stride in ``hidden_conv_layers_kwargs``, or else 1.
+          to the stride in `hidden_conv_layers_kwargs`, or else 1.
         hidden_conv_layers_activation: Activation factory, called once per
-          convolution layer; ``True`` for ReLU, ``False`` for no activation.
+          convolution layer; `True` for ReLU, `False` for no activation.
         hidden_conv_layers_kwargs: Optional keyword arguments for all
           convolution layers.
         pool_conv_output_size: Output length of an adaptive average pooling
-          after the convolution layers, or ``None`` to disable pooling.
+          after the convolution layers, or `None` to disable pooling.
         hidden_dense_layers_sizes: Width of each hidden dense layer.
         hidden_dense_layers_activation: Activation factory, called once per
-          hidden dense layer; ``True`` for ReLU, ``False`` for no activation.
+          hidden dense layer; `True` for ReLU, `False` for no activation.
         hidden_dense_layers_kwargs: Optional keyword arguments for dense layers.
-        output_size: Output size of the output layer, or ``None`` to disable
+        output_size: Output size of the output layer, or `None` to disable
           the output layer.
         output_layer_activation: Activation factory for the output layer, or
-          ``False`` for no activation.
+          `False` for no activation.
         output_layer_kwargs: Optional keyword arguments for the output layer.
-        dropout: Dropout probability after each hidden layer; ``0`` disables
+        dropout: Dropout probability after each hidden layer; `0` disables
           dropout.
-        enable_spectral_norm: If ``True``, wrap every convolution, hidden dense
+        enable_spectral_norm: If `True`, wrap every convolution, hidden dense
           layer, and the output layer with `parametrizations.spectral_norm`.
 
     Spectral normalization alone does not bound the Lipschitz constant of the
     network: each convolution exceeds its normalized kernel matrix by up to a
-    factor ``sqrt(kernel_size)``, and pooling to a length above the conv output
+    factor `sqrt(kernel_size)`, and pooling to a length above the conv output
     length repeats entries; see Section 1.1 of
     docs/dev/features/2026.007__conv_spectral_norm__1-plan.md.
     """
@@ -299,13 +299,13 @@ class ConvNet(nn.Module):
         self.init_parameters()
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Apply the forward function: ``y = net(x)``.
+        """Apply the forward function: `y = net(x)`.
 
         Args:
-            x: Input tensor with shape ``(batch, channels, length)``.
+            x: Input tensor with shape `(batch, channels, length)`.
 
         Returns:
-            Flat output tensor with shape ``(batch, features)``.
+            Flat output tensor with shape `(batch, features)`.
         """
         assert 3 == x.dim() and x.size(1) == self.input_channels, (
             f"expected shape (batch, {self.input_channels}, length), got {tuple(x.shape)}"
@@ -343,8 +343,8 @@ class ConvNet(nn.Module):
         """Return the shape of one input sample, excluding the batch dimension.
 
         Returns:
-            The 2D shape ``(input_channels, input_length)``; the length entry is
-            ``None`` when ``input_length`` disables the length check.
+            The 2D shape `(input_channels, input_length)`; the length entry is
+            `None` when `input_length` disables the length check.
         """
         return (self.input_channels, self.input_length)
 
@@ -355,7 +355,7 @@ class ConvNet(nn.Module):
         is 1D in every configuration. Its width comes from the output layer,
         from the last hidden dense layer when there is no output layer, and from
         the flattened conv output when there is neither; that width is unknown
-        without ``pool_conv_output_size`` and ``input_length``.
+        without `pool_conv_output_size` and `input_length`.
 
         Returns:
             The 1D output shape.
@@ -391,16 +391,16 @@ class ConvResNet(nn.Module):
     """
     Build a residual 1D convolutional network with an optional residual MLP head.
 
-    With ``input_length``, the network derives the sequence length after the
-    convolutional layers, and from it the ``input_size`` of the MLP head, which
-    ``mlp_resnet_params`` then may omit.
+    With `input_length`, the network derives the sequence length after the
+    convolutional layers, and from it the `input_size` of the MLP head, which
+    `mlp_resnet_params` then may omit.
 
     Args:
         input_channels: Number of input channels.
-        input_length: Expected sequence length, or ``None`` to disable checks;
-          required by an MLP head without ``input_size``.
+        input_length: Expected sequence length, or `None` to disable checks;
+          required by an MLP head without `input_size`.
         conv_resnet_params: Configuration for convolutional residual layers; its
-          ``enable_spectral_norm`` key applies to all convolutions, but not to
+          `enable_spectral_norm` key applies to all convolutions, but not to
           the MLP head, which has its own flag.
         mlp_resnet_params: Parameters passed to :class:`dlk.nets.mlp.MLPResNet`.
         conv: Convolution layer factory used for 1D blocks.
@@ -577,11 +577,11 @@ class ConvResNet(nn.Module):
         self.init_parameters()
 
     def forward(self, x: torch.Tensor, **h_kwargs: torch.Tensor) -> torch.Tensor:
-        """Apply the forward function: ``y = net(x, h0=..., h1=..., ...)``.
+        """Apply the forward function: `y = net(x, h0=..., h1=..., ...)`.
 
         Args:
-            x: Input tensor with shape ``(batch, channels, length)``.
-            **h_kwargs: Optional hidden-input tensors passed to ``MLPResNet``.
+            x: Input tensor with shape `(batch, channels, length)`.
+            **h_kwargs: Optional hidden-input tensors passed to `MLPResNet`.
 
         Returns:
             Output tensor from convolutional stack or residual MLP head.
@@ -628,8 +628,8 @@ class ConvResNet(nn.Module):
         """Return the shape of one input sample, excluding the batch dimension.
 
         Returns:
-            The 2D shape ``(input_channels, input_length)``; the length entry is
-            ``None`` when ``input_length`` disables the length check.
+            The 2D shape `(input_channels, input_length)`; the length entry is
+            `None` when `input_length` disables the length check.
         """
         return (self.input_channels, self.input_length)
 
@@ -641,8 +641,8 @@ class ConvResNet(nn.Module):
 
         Returns:
             The output shape of the residual MLP head, or the 2D shape
-            ``(conv_output_channels, conv_output_length)`` without that head;
-            the length entry is ``None`` without ``input_length``.
+            `(conv_output_channels, conv_output_length)` without that head;
+            the length entry is `None` without `input_length`.
         """
         if self.mlp_resnet is None:
             return (self.conv_output_channels, self.conv_output_length)
@@ -673,11 +673,11 @@ class UNetDownsample(nn.Module):
         input_channels: Channels in the input tensor.
         output_channels: Channels in the output tensor.
         kernel_size: Convolution kernel size.
-        activation: Activation factory after convolution, or ``False`` for no
+        activation: Activation factory after convolution, or `False` for no
             activation.
         dropout: Optional dropout module after activation.
         scale_factor: Downsampling factor mapped to convolution stride.
-        **layer_kwargs: Additional keyword arguments for ``nn.Conv1d``.
+        **layer_kwargs: Additional keyword arguments for `nn.Conv1d`.
     """
 
     def __init__(
@@ -719,7 +719,7 @@ class UNetDownsample(nn.Module):
         """Apply the downsampling block to an input tensor.
 
         Args:
-            x: Input tensor with shape ``(batch, channels, length)``.
+            x: Input tensor with shape `(batch, channels, length)`.
 
         Returns:
             Downsampled output tensor.
@@ -742,16 +742,16 @@ class UNetUpsample(nn.Module):
         input_channels: Channels in the input tensor.
         output_channels: Channels in the output tensor.
         kernel_size: Convolution kernel size.
-        activation: Activation factory after convolution, or ``False`` for no
+        activation: Activation factory after convolution, or `False` for no
             activation.
         dropout: Optional dropout module after activation.
         scale_factor: Upsampling factor used in interpolation.
-        interp_mode: Interpolation mode passed to ``torch.nn.functional.interpolate``.
-        **layer_kwargs: Additional keyword arguments for ``nn.Conv1d``.
+        interp_mode: Interpolation mode passed to `torch.nn.functional.interpolate`.
+        **layer_kwargs: Additional keyword arguments for `nn.Conv1d`.
 
     Note:
-        Mode ``nearest-exact`` matches Scikit-Image and PIL nearest-neighbor
-        interpolation algorithms and fixes known issues with ``nearest``.
+        Mode `nearest-exact` matches Scikit-Image and PIL nearest-neighbor
+        interpolation algorithms and fixes known issues with `nearest`.
     """
 
     def __init__(
@@ -795,7 +795,7 @@ class UNetUpsample(nn.Module):
         """Apply interpolation and convolution to upsample an input tensor.
 
         Args:
-            x: Input tensor with shape ``(batch, channels, length)``.
+            x: Input tensor with shape `(batch, channels, length)`.
 
         Returns:
             Upsampled output tensor.
@@ -820,7 +820,7 @@ class UNetResBlock(nn.Module):
     Args:
         input_channels: Number of input channels.
         output_channels: Optional number of output channels.
-        use_conv: If ``True``, use a spatial convolution in the skip branch.
+        use_conv: If `True`, use a spatial convolution in the skip branch.
         normalization: Factory that builds channel-aware normalization layers.
     """
 
@@ -880,7 +880,7 @@ class UNetResBlock(nn.Module):
         """Apply the residual block to an input tensor.
 
         Args:
-            x: Input tensor with shape ``(batch, channels, length)``.
+            x: Input tensor with shape `(batch, channels, length)`.
 
         Returns:
             Residual output tensor with updated channels.
@@ -913,7 +913,7 @@ class UniversalMultiLevelBlock(nn.Module):
     """
     Build a universal multi-level convolutional block.
 
-    The main branch chains a convolution with kernel size ``kernel_size`` and two
+    The main branch chains a convolution with kernel size `kernel_size` and two
     optional stages, each of which ends with a 1x1 convolution::
 
         conv_k -> [normalization -> conv_1x1] -> [activation -> dropout -> conv_1x1]
@@ -921,48 +921,48 @@ class UniversalMultiLevelBlock(nn.Module):
     An optional skip branch adds the input to the output of the main branch,
     through a 1x1 convolution when the channels differ. During training, drop
     path (stochastic depth) then drops the main branch for each sample with
-    probability ``drop_path``. The block scales the sequence length by
-    ``scale_factor``: it upsamples by interpolation before both branches, and it
-    downsamples through the stride of ``conv_k``, resizing the skip branch to
+    probability `drop_path`. The block scales the sequence length by
+    `scale_factor`: it upsamples by interpolation before both branches, and it
+    downsamples through the stride of `conv_k`, resizing the skip branch to
     match.
 
     Spectral normalization alone does not bound the Lipschitz constant of the
-    block, because normalization layers have no bound and ``conv_k`` exceeds its
-    normalized kernel matrix by up to a factor ``sqrt(kernel_size)``; see
+    block, because normalization layers have no bound and `conv_k` exceeds its
+    normalized kernel matrix by up to a factor `sqrt(kernel_size)`; see
     Section 1.1 of docs/dev/features/2026.007__conv_spectral_norm__1-plan.md.
 
     Args:
         input_channels: Channels in input tensors; `forward` concatenates
           several input tensors along the channels.
-        kernel_size: Kernel size of the convolution ``conv_k``.
+        kernel_size: Kernel size of the convolution `conv_k`.
         normalization: Factory that builds the normalization layer from its number
-          of channels; ``True`` for group normalization with one group, ``False``
+          of channels; `True` for group normalization with one group, `False`
           to drop the normalization and the 1x1 convolution after it.
         normalization_channels: Channels of the normalization; defaults to
-          ``input_channels``. Requires normalization.
-        activation: Activation factory; ``True`` for GELU, ``False`` to drop the
+          `input_channels`. Requires normalization.
+        activation: Activation factory; `True` for GELU, `False` to drop the
           activation and the 1x1 convolution after it.
         activation_channels: Channels of the activation; defaults to four times
           the channels of the preceding layer. Requires activation.
         output_channels: Output channels of the block; defaults to
-          ``input_channels``.
-        dropout: Dropout probability after the activation; ``0`` disables dropout.
+          `input_channels`.
+        dropout: Dropout probability after the activation; `0` disables dropout.
         scale_factor: Relative scaling factor of the sequence length; a factor
           below one must be the inverse of an integer, which becomes the stride
-          of ``conv_k``. Defaults to the inverse of the stride in ``conv_kwargs``.
-        skip_connection: If ``True``, add a residual skip branch.
-        skip_scale: Factor that scales the sum of both branches; ``1`` gives the
-          standard residual sum, ``0.5`` the average, and ``1 / sqrt(2)``
+          of `conv_k`. Defaults to the inverse of the stride in `conv_kwargs`.
+        skip_connection: If `True`, add a residual skip branch.
+        skip_scale: Factor that scales the sum of both branches; `1` gives the
+          standard residual sum, `0.5` the average, and `1 / sqrt(2)`
           preserves the variance of two independent branches.
         drop_path: Probability of dropping the main branch of a sample during
-          training; ``0`` disables drop path. Requires the skip branch.
+          training; `0` disables drop path. Requires the skip branch.
         interp_mode: Interpolation mode for upsampling.
         skip_interp_mode: Interpolation mode that resizes the skip branch to the
-          length of the main branch; ``area`` averages when downsampling.
-        enable_spectral_norm: If ``True``, wrap every convolution of the block
+          length of the main branch; `area` averages when downsampling.
+        enable_spectral_norm: If `True`, wrap every convolution of the block
           with `parametrizations.spectral_norm`.
         conv: Convolution layer factory used in the block.
-        conv_kwargs: Optional keyword arguments for ``conv_k``; the 1x1
+        conv_kwargs: Optional keyword arguments for `conv_k`; the 1x1
           convolutions do not receive them. Defaults to replicate padding that
           keeps the length at stride 1.
 
@@ -1110,12 +1110,12 @@ class UniversalMultiLevelBlock(nn.Module):
         """Apply the block to one or more channel-compatible input tensors.
 
         Args:
-            *x: One or more tensors with shape ``(batch, channels, length)``,
+            *x: One or more tensors with shape `(batch, channels, length)`,
               concatenated along the channels.
 
         Returns:
-            Output tensor with ``output_channels`` channels and the length scaled
-            by ``scale_factor``.
+            Output tensor with `output_channels` channels and the length scaled
+            by `scale_factor`.
         """
         channel_dim, size_dim = 1, 2
 
@@ -1153,7 +1153,7 @@ class UniversalMultiLevelBlock(nn.Module):
         """Return the sequence length of the output for an input sequence length.
 
         Follows `forward` without running it: upsampling by interpolation, then
-        the length arithmetic of ``nn.Conv1d`` for ``conv_k``. The skip branch
+        the length arithmetic of `nn.Conv1d` for `conv_k`. The skip branch
         is resized to the main branch and does not affect the length.
 
         Args:
@@ -1216,10 +1216,10 @@ class DownsampleBlock(UniversalMultiLevelBlock):
         input_channels: Channels in input tensors.
         kernel_size: Convolution kernel size.
         scale_factor: Relative downsampling factor for sequence length.
-        skip_connection: If ``True``, add a residual skip branch.
+        skip_connection: If `True`, add a residual skip branch.
         skip_interp_mode: Interpolation mode that downsamples the skip branch.
         **block_kwargs: Additional parameters forwarded to
-          ``UniversalMultiLevelBlock``.
+          `UniversalMultiLevelBlock`.
     """
 
     def __init__(
@@ -1249,10 +1249,10 @@ class UpsampleBlock(UniversalMultiLevelBlock):
         input_channels: Channels in input tensors.
         kernel_size: Convolution kernel size.
         scale_factor: Relative upsampling factor for sequence length.
-        skip_connection: If ``True``, add a residual skip branch.
+        skip_connection: If `True`, add a residual skip branch.
         interp_mode: Interpolation mode for upsampling.
         **block_kwargs: Additional parameters forwarded to
-          ``UniversalMultiLevelBlock``.
+          `UniversalMultiLevelBlock`.
     """
 
     def __init__(
@@ -1281,9 +1281,9 @@ class LevelBlock(UniversalMultiLevelBlock):
     Args:
         input_channels: Channels in input tensors.
         kernel_size: Convolution kernel size.
-        skip_connection: If ``True``, add a residual skip branch.
+        skip_connection: If `True`, add a residual skip branch.
         **block_kwargs: Additional parameters forwarded to
-          ``UniversalMultiLevelBlock``.
+          `UniversalMultiLevelBlock`.
     """
 
     def __init__(
@@ -1310,8 +1310,8 @@ class ChannelLayerNorm(nn.LayerNorm):
     r"""
     Layer normalization over the channels of 1D feature maps.
 
-    Normalizes each position of a tensor with shape ``(batch, channels, length)``
-    over its channels, as ``nn.LayerNorm`` normalizes each token of a transformer
+    Normalizes each position of a tensor with shape `(batch, channels, length)`
+    over its channels, as `nn.LayerNorm` normalizes each token of a transformer
     over its features:
 
     .. math::
@@ -1333,7 +1333,7 @@ class ChannelLayerNorm(nn.LayerNorm):
         """Normalize an input tensor over its channels.
 
         Args:
-            input: Input tensor with shape ``(batch, channels, length)``.
+            input: Input tensor with shape `(batch, channels, length)`.
 
         Returns:
             Normalized tensor with the shape of the input.
@@ -1352,7 +1352,7 @@ class ConvNeXtBlock(UniversalMultiLevelBlock):
 
         y = x + drop_path(conv_1x1(activation(conv_1x1(norm(dwconv_k(x))))))
 
-    The depthwise convolution ``dwconv_k`` mixes along the length within each
+    The depthwise convolution `dwconv_k` mixes along the length within each
     channel, and the two 1x1 convolutions mix across channels, widening to four
     times the channels in between. Unlike the original, the block has no layer
     scale; the last 1x1 convolution starts at zero instead, so the block starts
@@ -1361,9 +1361,9 @@ class ConvNeXtBlock(UniversalMultiLevelBlock):
     Args:
         input_channels: Channels in input tensors.
         kernel_size: Kernel size of the depthwise convolution.
-        skip_connection: If ``True``, add a residual skip branch.
+        skip_connection: If `True`, add a residual skip branch.
         **block_kwargs: Additional parameters forwarded to
-          ``UniversalMultiLevelBlock``; entries of ``conv_kwargs`` override the
+          `UniversalMultiLevelBlock`; entries of `conv_kwargs` override the
           defaults of one group per channel and zero padding.
 
     References:

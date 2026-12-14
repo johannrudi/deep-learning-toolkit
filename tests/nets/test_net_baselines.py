@@ -2,23 +2,23 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Freeze the forward output of every composable network in ``src/dlk/nets``.
+"""Freeze the forward output of every composable network in `src/dlk/nets`.
 
 The networks here are the ones that gain shape accessors when composition lands
-(see ``docs/dev/features/2026.006__compose_nets__1-plan.md``). The accessors are pure
+(see `docs/dev/features/2026.006__compose_nets__1-plan.md`). The accessors are pure
 readers of values the constructors already receive, and these baselines are the
 evidence that adding them moves no forward output. The file also freezes blocks
-that inherit new constructor flags, such as ``enable_spectral_norm``, to pin that
+that inherit new constructor flags, such as `enable_spectral_norm`, to pin that
 the flag off leaves their forward output unchanged.
 
-Each case builds its network under ``torch.manual_seed(0)``, keeps it small and
-on the CPU, and evaluates it in ``eval()`` mode so dropout and batch-norm
-statistics play no part. The cases in ``TRAIN_MODE_CASES`` also run in
-``train()`` mode, under the key ``"<name>[train]"``: their batch norm uses the
+Each case builds its network under `torch.manual_seed(0)`, keeps it small and
+on the CPU, and evaluates it in `eval()` mode so dropout and batch-norm
+statistics play no part. The cases in `TRAIN_MODE_CASES` also run in
+`train()` mode, under the key `"<name>[train]"`: their batch norm uses the
 batch statistics, and their builders turn dropout off. The inputs come from
 their own generator, so the case order does not affect any result.
 
-The constants were generated with ``torch 2.13.0+cu130`` on one thread and are
+The constants were generated with `torch 2.13.0+cu130` on one thread and are
 version and machine specific. Every forward pass runs on one thread, because the
 reduction order of batch norm in train mode, and with it the last digits of the
 output, varies with the thread count and the CPU. Run this file as a script to
@@ -66,14 +66,14 @@ def _input(*shape: int, seed: int = 1) -> torch.Tensor:
 
 
 def _build_mlpnet() -> Case:
-    """Build a small ``MLPNet`` and its input."""
+    """Build a small `MLPNet` and its input."""
     torch.manual_seed(0)
     net = MLPNet(4, 3, hidden_layers_sizes=(8, 8))
     return net, (_input(2, 4),)
 
 
 def _build_mlpresnet() -> Case:
-    """Build a small ``MLPResNet`` and its input."""
+    """Build a small `MLPResNet` and its input."""
     torch.manual_seed(0)
     net = MLPResNet(
         6,
@@ -84,7 +84,7 @@ def _build_mlpresnet() -> Case:
 
 
 def _build_convnet() -> Case:
-    """Build a small ``ConvNet`` with dense and output layers, and its input."""
+    """Build a small `ConvNet` with dense and output layers, and its input."""
     torch.manual_seed(0)
     # Two kernel-3 convolutions shorten length 16 to 12, at 4 channels.
     net = ConvNet(
@@ -99,7 +99,7 @@ def _build_convnet() -> Case:
 
 
 def _build_convresnet() -> Case:
-    """Build a small ``ConvResNet`` with an ``MLPResNet`` head, and its input."""
+    """Build a small `ConvResNet` with an `MLPResNet` head, and its input."""
     torch.manual_seed(0)
     # Two residual levels downsample length 16 to 4, at 4 channels.
     net = ConvResNet(
@@ -118,7 +118,7 @@ def _build_convresnet() -> Case:
 
 
 def _build_convnext_block() -> Case:
-    """Build a small ``ConvNeXtBlock`` behind a linear head, and its input.
+    """Build a small `ConvNeXtBlock` behind a linear head, and its input.
 
     The block's last convolution starts at zero, so a frozen forward would
     otherwise pin only the identity; re-initialize it under the fixed seed to
@@ -135,7 +135,7 @@ def _build_convnext_block() -> Case:
 
 
 def _build_transformer_net() -> Case:
-    """Build a small ``TransformerNet`` and its input."""
+    """Build a small `TransformerNet` and its input."""
     torch.manual_seed(0)
     net = TransformerNet(
         input_seq_size=16,
@@ -148,7 +148,7 @@ def _build_transformer_net() -> Case:
 
 
 def _build_channel_wise_transformer_net() -> Case:
-    """Build a small ``ChannelWiseTransformerNet`` and its input."""
+    """Build a small `ChannelWiseTransformerNet` and its input."""
     torch.manual_seed(0)
     net = ChannelWiseTransformerNet(
         input_channels=2,
@@ -167,7 +167,7 @@ def _build_efficientnet(
     """Build a stem-to-head EfficientNet without dropout, and its input.
 
     Dropout and the batch of four serve the train-mode case; see
-    ``docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md``, Section 6a.
+    `docs/dev/features/2026.010__efficientnet_arch_mod__2-plan.md`, Section 6a.
 
     Args:
         net_cls: EfficientNet variant to build.
@@ -208,7 +208,7 @@ MODES: list[tuple[str, bool]] = [(name, False) for name in sorted(BUILDERS)] + [
 
 
 def _key(name: str, train: bool) -> str:
-    """Return the constants key: ``name``, or ``"<name>[train]"`` in train mode."""
+    """Return the constants key: `name`, or `"<name>[train]"` in train mode."""
     return f"{name}[train]" if train else name
 
 

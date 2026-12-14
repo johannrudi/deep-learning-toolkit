@@ -30,7 +30,7 @@ def _to_tensor(x: torch.Tensor | Sequence[torch.Tensor]) -> torch.Tensor:
 class Sampler:
     """Sample from a flow matching model using an ODE solver.
 
-    Wraps ``ODESolver`` from the ``flow_matching`` package to provide
+    Wraps `ODESolver` from the `flow_matching` package to provide
     generation and likelihood estimation for a learned velocity field.
 
     Attributes:
@@ -63,7 +63,7 @@ class Sampler:
             device: Device on which to allocate the tensor.
 
         Returns:
-            1-D tensor of shape ``(num_steps,)`` with values in ``[0, 1]``.
+            1-D tensor of shape `(num_steps,)` with values in `[0, 1]`.
         """
         return torch.linspace(0.0, 1.0, num_steps, dtype=dtype, device=device)
 
@@ -76,13 +76,13 @@ class Sampler:
         """Draw the initial noise sample from the standard normal distribution.
 
         Args:
-            shape: Shape of the output tensor, typically ``(batch_size, ...)``,
+            shape: Shape of the output tensor, typically `(batch_size, ...)`,
                 where the trailing dimensions match the data dimensionality.
             dtype: Floating-point dtype of the output tensor.
             device: Device on which to allocate the tensor.
 
         Returns:
-            Tensor of the given shape sampled from ``N(0, I)``.
+            Tensor of the given shape sampled from `N(0, I)`.
         """
         return torch.randn(shape, dtype=dtype, device=device)
 
@@ -98,32 +98,32 @@ class Sampler:
     ) -> torch.Tensor:
         """Generate samples by integrating the velocity field from t=0 to t=1.
 
-        Draws an initial condition from ``N(0, I)`` and solves the ODE forward
-        in time. When ``time_steps`` is provided, the solver returns the
+        Draws an initial condition from `N(0, I)` and solves the ODE forward
+        in time. When `time_steps` is provided, the solver returns the
         trajectory at every requested time point; otherwise only the final
         sample at t=1 is returned.
 
         Args:
-            step_size: Fixed step size for the ODE solver. Pass ``None`` to
+            step_size: Fixed step size for the ODE solver. Pass `None` to
                 use an adaptive step size solver.
-            shape: Shape of the sample tensor, typically ``(batch_size, ...)``,
+            shape: Shape of the sample tensor, typically `(batch_size, ...)`,
                 where the trailing dimensions match the data dimensionality.
             dtype: Floating-point dtype used for the initial condition and
                 the time grid.
             device: Device on which to run the solver.
-            time_steps: Custom 1-D time grid in ``[0, 1]``. When provided,
+            time_steps: Custom 1-D time grid in `[0, 1]`. When provided,
                 the returned tensor contains the ODE state at each time point
-                and has shape ``(len(time_steps), *shape)``. When ``None``,
-                only the final state is returned with shape ``shape``.
+                and has shape `(len(time_steps), *shape)`. When `None`,
+                only the final state is returned with shape `shape`.
             model_kwargs: Optional keyword arguments forwarded directly to
                 the velocity network at every ODE step (e.g.
-                ``{"y": condition}`` for conditional generation).
+                `{"y": condition}` for conditional generation).
             solver_kwargs: Optional keyword arguments forwarded to
-                ``ODESolver.sample`` (e.g. ``method``, ``atol``, ``rtol``).
+                `ODESolver.sample` (e.g. `method`, `atol`, `rtol`).
 
         Returns:
-            Generated samples. Shape is ``shape`` when ``time_steps`` is
-            ``None``, or ``(len(time_steps), *shape)`` otherwise.
+            Generated samples. Shape is `shape` when `time_steps` is
+            `None`, or `(len(time_steps), *shape)` otherwise.
         """
         # set up time steps
         if time_steps is None:
@@ -166,26 +166,26 @@ class Sampler:
         the instantaneous change-of-variables formula.
 
         Args:
-            step_size: Fixed step size for the ODE solver. Pass ``None`` to
+            step_size: Fixed step size for the ODE solver. Pass `None` to
                 use an adaptive step size solver.
-            target_sample: Observed data tensor of shape ``(batch_size, ...)``
+            target_sample: Observed data tensor of shape `(batch_size, ...)`
                 representing samples from the target distribution at t=1.
             source_log_prob: Log-probability function of the source
-                distribution. Accepts a tensor of shape ``(batch_size, ...)``
-                and returns a tensor of shape ``(batch_size,)``.
+                distribution. Accepts a tensor of shape `(batch_size, ...)`
+                and returns a tensor of shape `(batch_size,)`.
             model_kwargs: Optional keyword arguments forwarded directly to
                 the velocity network at every ODE step (e.g.
-                ``{"y": condition}`` for conditional likelihood estimation).
+                `{"y": condition}` for conditional likelihood estimation).
             solver_kwargs: Optional keyword arguments forwarded to
-                ``ODESolver.compute_likelihood`` (e.g. ``method``, ``atol``,
-                ``rtol``, ``exact_divergence``).
+                `ODESolver.compute_likelihood` (e.g. `method`, `atol`,
+                `rtol`, `exact_divergence`).
 
         Returns:
-            A tuple ``(source_samples, log_likelihood)`` where:
+            A tuple `(source_samples, log_likelihood)` where:
 
-            - ``source_samples``: tensor of shape ``(batch_size, ...)``
+            - `source_samples`: tensor of shape `(batch_size, ...)`
               containing the mapped source points at t=0.
-            - ``log_likelihood``: tensor of shape ``(batch_size,)`` with the
+            - `log_likelihood`: tensor of shape `(batch_size,)` with the
               estimated log-likelihood of each target sample.
         """
         # merge model kwargs into a fresh dict to avoid mutating the default

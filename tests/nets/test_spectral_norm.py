@@ -41,7 +41,7 @@ def _dense_matrix(layer: nn.Conv1d, length: int) -> torch.Tensor:
         length: Input length.
 
     Returns:
-        The matrix of shape ``(C_out * L_out, C_in * length)``.
+        The matrix of shape `(C_out * L_out, C_in * length)`.
     """
     size = layer.in_channels * length
     basis = torch.eye(size).reshape(size, layer.in_channels, length)
@@ -61,8 +61,8 @@ def _depthwise_conv(
     Args:
         kernel_size: Kernel size.
         stride: Stride.
-        padding_mode: Padding mode, with padding ``kernel_size // 2``.
-        weights: ``"random"`` keeps the default initialization; ``"scaled"``
+        padding_mode: Padding mode, with padding `kernel_size // 2`.
+        weights: `"random"` keeps the default initialization; `"scaled"`
             multiplies each channel by its own factor between 1e-2 and 1e2.
 
     Returns:
@@ -106,7 +106,7 @@ def test_depthwise_spectral_norm_bounds_operator_norm(
 ) -> None:
     r"""Bound a depthwise convolution's operator norm by 1, up to the Bernstein cap.
 
-    With circular padding at input length ``dft_length``, the matrix is circulant
+    With circular padding at input length `dft_length`, the matrix is circulant
     and its singular values are the DFT magnitudes, so the norm is exactly 1.
     With zero padding, the norm stays below $1 / (1 - (k - 1)\pi / n)$.
     """
@@ -159,7 +159,7 @@ def test_set_depthwise_spectral_norm_is_idempotent() -> None:
     ids=["dense", "grouped", "depth_multiplier", "linear"],
 )
 def test_set_depthwise_spectral_norm_rejects_dense_conv(layer: nn.Module) -> None:
-    """Reject every layer that is not a depthwise ``nn.Conv1d``."""
+    """Reject every layer that is not a depthwise `nn.Conv1d`."""
     with pytest.raises(AssertionError, match="depthwise"):
         set_depthwise_spectral_norm(layer)
 

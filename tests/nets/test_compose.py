@@ -170,7 +170,7 @@ def test_modules_with_running_stats_rejects_an_unknown_node_name() -> None:
 
 
 def test_batch_norm_in_a_node_fails_under_vmap_in_training_mode() -> None:
-    """Pin the ``torch`` premise that ``modules_with_running_stats`` rests on.
+    """Pin the `torch` premise that `modules_with_running_stats` rests on.
 
     The helper is only worth having while `vmap` rejects a running-statistics
     update, so a failure here is a reason to revisit the premise, not a bug.
@@ -448,7 +448,7 @@ def test_config_fields_are_valid_create_composed_net_arguments() -> None:
 
 
 def _mlp_resnet(input_size: int, output_size: int, width: int = 8) -> MLPResNet:
-    """Build a small ``MLPResNet`` with one residual block."""
+    """Build a small `MLPResNet` with one residual block."""
     return MLPResNet(
         input_size,
         output_size,

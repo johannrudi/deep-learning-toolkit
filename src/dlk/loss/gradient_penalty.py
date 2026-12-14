@@ -71,7 +71,7 @@ def _gradient_norm_sq(
         device: Device used to sample interpolation coefficients. Defaults to
             `x_data`'s device.
         eager: Whether to run the critic in eager mode, ignoring `torch.compile`.
-            Set to ``True`` for a compiled critic, because the penalty needs a
+            Set to `True` for a compiled critic, because the penalty needs a
             double backward, which compiled graphs do not support.
 
     Returns:
@@ -703,7 +703,7 @@ def gradient_penalty_fd_endpoint(
         Scalar finite-difference gradient penalty term.
 
     Raises:
-        ValueError: If `d_outputs_gen` or `d_outputs_data` is ``None``, if
+        ValueError: If `d_outputs_gen` or `d_outputs_data` is `None`, if
             `eps < 0`, if `eps == 0` for the two-sided penalty, or if
             `min_dist <= 0`.
 

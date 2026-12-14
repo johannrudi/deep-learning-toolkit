@@ -26,7 +26,7 @@ def _normalize_parameter_format(parameter_format: str) -> str:
         str: Normalized format name.
 
     Raises:
-        ValueError: If ``parameter_format`` is unsupported.
+        ValueError: If `parameter_format` is unsupported.
     """
     normalized_format = parameter_format.strip().lower()
     if normalized_format not in _SUPPORTED_PARAMETER_FORMATS:
@@ -59,7 +59,7 @@ def _format_toml_key(key: str) -> str:
         str: TOML-compatible key representation.
 
     Raises:
-        ValueError: If ``key`` is not a non-empty string.
+        ValueError: If `key` is not a non-empty string.
     """
     if not isinstance(key, str) or not key:
         raise ValueError("TOML keys must be non-empty strings.")
@@ -78,7 +78,7 @@ def _serialize_toml_value(value: Any) -> str:
         str: TOML-compatible value string.
 
     Raises:
-        ValueError: If ``value`` has a type unsupported for TOML output.
+        ValueError: If `value` has a type unsupported for TOML output.
     """
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -116,10 +116,10 @@ def _serialize_toml_dict(
     Args:
         params (dict[str, Any]): Dictionary to serialize.
         table_key_parts (list[str] | None, optional): Dot path of the current
-            table. Defaults to ``None``.
+            table. Defaults to `None`.
 
     Returns:
-        list[str]: TOML lines for ``params``.
+        list[str]: TOML lines for `params`.
     """
     table_key_parts = table_key_parts or []
     lines: list[str] = []
@@ -205,14 +205,14 @@ def save(
         params (dict): Parameters to serialize.
         save_dir (str | pathlib.Path): Directory where the file is written.
         filename (str | None, optional): Output file name. If omitted, the
-            default name is derived from ``parameter_format``.
+            default name is derived from `parameter_format`.
         parameter_format (str, optional): Serialization format. Supported
-            values are ``"json"``, ``"toml"``, ``"yaml"``, and ``"yml"``.
-            Defaults to ``"json"``.
+            values are `"json"`, `"toml"`, `"yaml"`, and `"yml"`.
+            Defaults to `"json"`.
 
     Raises:
-        ValueError: If ``save_dir`` is not provided or points to an invalid path.
-        ValueError: If ``parameter_format`` is unsupported.
+        ValueError: If `save_dir` is not provided or points to an invalid path.
+        ValueError: If `parameter_format` is unsupported.
     """
     if not save_dir:
         raise ValueError(
@@ -252,14 +252,14 @@ def _update_nested_parameters(
         params (dict[str, Any]): Mutable parameter dictionary to update in place.
         updates (dict[str, Any]): Nested dictionary with proposed updates.
         key_prefix (str, optional): Dot-delimited key path used for warnings.
-            Defaults to ``""``.
+            Defaults to `""`.
         allow_new_keys (bool, optional): If True, a key with no counterpart in
-            ``params`` is added instead of being ignored. Defaults to False,
+            `params` is added instead of being ignored. Defaults to False,
             which only updates keys that already exist (protects against typos
             in the override).
 
     Returns:
-        None: Updates ``params`` in place.
+        None: Updates `params` in place.
     """
     for key, value in updates.items():
         current_key_path = f"{key_prefix}.{key}" if key_prefix else key
@@ -310,15 +310,15 @@ def update_from_json(
     Args:
         json_params (str): JSON string with parameter updates.
         params (dict[str, Any]): Mutable parameter dictionary to update in place.
-        allow_new_keys (bool, optional): If True, ``json_params`` may add keys
-            not already present in ``params``. Defaults to False.
+        allow_new_keys (bool, optional): If True, `json_params` may add keys
+            not already present in `params`. Defaults to False.
 
     Returns:
-        None: Updates ``params`` in place.
+        None: Updates `params` in place.
 
     Raises:
-        ValueError: If ``json_params`` is not valid JSON.
-        TypeError: If ``json_params`` does not decode to a dictionary.
+        ValueError: If `json_params` is not valid JSON.
+        TypeError: If `json_params` does not decode to a dictionary.
     """
     try:
         updates = json.loads(json_params)
@@ -345,14 +345,14 @@ def update_from_toml(
     Args:
         toml_params (str): TOML string with parameter updates.
         params (dict[str, Any]): Mutable parameter dictionary to update in place.
-        allow_new_keys (bool, optional): If True, ``toml_params`` may add keys
-            not already present in ``params``. Defaults to False.
+        allow_new_keys (bool, optional): If True, `toml_params` may add keys
+            not already present in `params`. Defaults to False.
 
     Returns:
-        None: Updates ``params`` in place.
+        None: Updates `params` in place.
 
     Raises:
-        ValueError: If ``toml_params`` cannot be parsed as TOML.
+        ValueError: If `toml_params` cannot be parsed as TOML.
     """
     try:
         updates = toml.loads(toml_params)
@@ -447,7 +447,7 @@ def override_runconfig_from_args(
         args (argparse.Namespace | None): Parsed command line arguments.
 
     Returns:
-        None: Updates ``runconfig`` in place.
+        None: Updates `runconfig` in place.
     """
     if not args:
         return
@@ -474,7 +474,7 @@ def override_params_from_args(
             by a parser set up with `add_args_to_parser`.
 
     Returns:
-        None: Updates ``params`` in place.
+        None: Updates `params` in place.
     """
     if args.json_params is not None:
         update_from_json(params, args.json_params, allow_new_keys=args.allow_new_params)

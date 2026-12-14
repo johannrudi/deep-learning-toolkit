@@ -397,19 +397,19 @@ def pairwise_distances(
     """Compute pairwise distances between rows of two matrices.
 
     Args:
-        samples1: Input tensor with shape ``[N, D]``.
-        samples2: Input tensor with shape ``[M, D]``.
-        p: Distance mode selector. Use ``1`` for Euclidean distance and ``2`` for
+        samples1: Input tensor with shape `[N, D]`.
+        samples2: Input tensor with shape `[M, D]`.
+        p: Distance mode selector. Use `1` for Euclidean distance and `2` for
             squared Euclidean distance.
 
     Returns:
-        A tensor with shape ``[N, M]`` where entry ``(i, j)`` is the distance
-        between ``samples1[i]`` and ``samples2[j]``.
+        A tensor with shape `[N, M]` where entry `(i, j)` is the distance
+        between `samples1[i]` and `samples2[j]`.
 
     Raises:
-        ValueError: If ``samples1`` or ``samples2`` is not 2D.
-        ValueError: If ``samples1`` and ``samples2`` do not share the same feature dimension.
-        ValueError: If ``p`` is not one of ``{1, 2}``.
+        ValueError: If `samples1` or `samples2` is not 2D.
+        ValueError: If `samples1` and `samples2` do not share the same feature dimension.
+        ValueError: If `p` is not one of `{1, 2}`.
     """
     if samples1.ndim != 2:
         raise ValueError(
