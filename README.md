@@ -172,6 +172,10 @@ Select tests with `TESTS="<files or node ids>"` and pass extra `pytest` options 
 make build
 ```
 
+### Style
+
+This project uses the conventions of the [Google Python Style Guide].
+
 ---
 
 ## Releases
@@ -190,11 +194,12 @@ Citation metadata is provided in [`CITATION.cff`](CITATION.cff), which GitHub re
 
 Licensed under the [Apache License 2.0](LICENSE). Images are licensed under CC-BY-4.0. Examples adapted from other projects keep the license of their source. The license texts are in [`LICENSES/`](LICENSES/).
 
-Every file carries its copyright and license as an SPDX header following the [REUSE specification].
+Every file carries its copyright and license as an SPDX header, a `.license` file, or an entry in `REUSE.toml`, following the [REUSE specification].
 
 <!-- REFERENCES -->
 
 [Deep Learning Toolkit git repository]: https://github.com/johannrudi/deep-learning-toolkit/
+[Google Python Style Guide]: https://google.github.io/styleguide/pyguide.html
 [PyTorch]: https://pytorch.org/
 [PyTorch index]: https://pytorch.org/get-started/locally/
 [REUSE specification]: https://reuse.software/spec/
