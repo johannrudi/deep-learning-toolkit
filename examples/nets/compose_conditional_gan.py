@@ -180,7 +180,8 @@ def main(n_epochs: int = 2, seed: int = 0) -> dict[str, float]:
         )
 
         # the composed net reloads into a freshly built one of the same graph
-        checkpoint = next(pathlib.Path(checkpoint_dir).glob("**/g-net_e*.pt"))
+        # (the last checkpoint by name is the final epoch: epochs are zero-padded)
+        checkpoint = max(pathlib.Path(checkpoint_dir).glob("**/g-net_e*.pt"))
         reloaded = build_generator(logger=logger)
         assert set(reloaded.state_dict()) == set(g_net.state_dict())
         checkpoint_load(checkpoint, reloaded)
