@@ -396,7 +396,9 @@ def test_invalid_eps_or_min_dist_raises(
 # Excludes the endpoint variant: with `x_gen = x_data.clone()`, its pair is
 # bit-identical (unlike the other variants' interpolation/perturbation
 # arithmetic), so its gradient is exactly, not just numerically, zero; see
-# `test_endpoint_identical_pairs_give_exactly_zero_gradient`.
+# `test_endpoint_identical_pairs_give_exactly_zero_gradient`. The other
+# variants' pairs differ only by rounding, which varies across CPUs, so their
+# gradient may be zero too and only its finiteness is asserted.
 @pytest.mark.parametrize(
     "penalty_fn",
     [
@@ -406,7 +408,7 @@ def test_invalid_eps_or_min_dist_raises(
     ],
 )
 def test_identical_pairs_finite_gradients(penalty_fn: PenaltyFn) -> None:
-    """Identical `x_gen`/`x_data` give a finite penalty and a nonzero, finite gradient."""
+    """Identical `x_gen`/`x_data` give a finite penalty and a finite gradient."""
     torch.manual_seed(0)
     d_net = _MLPCritic()
     x_data = torch.randn(BATCH_SIZE, X_SIZE)
@@ -419,12 +421,9 @@ def test_identical_pairs_finite_gradients(penalty_fn: PenaltyFn) -> None:
     assert torch.isfinite(penalty)
 
     penalty.backward()
-    grad_nonzero = False
     for p in d_net.parameters():
         assert p.grad is not None
         assert torch.isfinite(p.grad).all()
-        grad_nonzero = grad_nonzero or bool((p.grad != 0).any())
-    assert grad_nonzero
 
 
 def test_endpoint_identical_pairs_give_exactly_zero_gradient() -> None:
