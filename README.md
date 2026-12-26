@@ -180,25 +180,30 @@ This project uses the conventions of the [Google Python Style Guide].
 
 ## Releases
 
-Every released version is listed in [`CHANGELOG.md`](CHANGELOG.md), each entry summarizing what changed and linking to its full notes in [`docs/releases/`](docs/releases/). Those notes add the per-commit changelog and the changed files of the release.
+Every released version is listed in [`CHANGELOG.md`], each entry summarizing what changed. Those notes add the per-commit changelog and the changed files of the release.
 
 ---
 
 ## Citing
 
-Citation metadata is provided in [`CITATION.cff`](CITATION.cff), which GitHub renders under "Cite this repository". Releases are archived on [Zenodo], which mints a DOI for each version.
+Citation metadata is provided in [`CITATION.cff`], which GitHub renders under "Cite this repository". Releases are archived on [Zenodo], which mints a DOI for each version.
 
 ---
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE). Images are licensed under CC-BY-4.0. Examples adapted from other projects keep the license of their source. The license texts are in [`LICENSES/`](LICENSES/).
+Licensed under the [Apache License 2.0]. Images are licensed under CC-BY-4.0. Examples adapted from other projects keep the license of their source. The license texts are in [`LICENSES/`].
 
 Every file carries its copyright and license as an SPDX header, a `.license` file, or an entry in `REUSE.toml`, following the [REUSE specification].
 
 <!-- REFERENCES -->
 
 [Deep Learning Toolkit git repository]: https://github.com/johannrudi/deep-learning-toolkit/
+[Apache License 2.0]: https://github.com/johannrudi/deep-learning-toolkit/blob/main/LICENSE
+[`CHANGELOG.md`]: https://github.com/johannrudi/deep-learning-toolkit/blob/main/CHANGELOG.md
+[`CITATION.cff`]: https://github.com/johannrudi/deep-learning-toolkit/blob/main/CITATION.cff
+[`LICENSES/`]: https://github.com/johannrudi/deep-learning-toolkit/tree/main/LICENSES
+ 
 [Google Python Style Guide]: https://google.github.io/styleguide/pyguide.html
 [PyTorch]: https://pytorch.org/
 [PyTorch index]: https://pytorch.org/get-started/locally/
