@@ -13,6 +13,17 @@ Release notes for the *Deep Learning Toolkit*, newest first. Each entry links to
 its full notes, which add the per-commit changelog and the changed-file
 histograms.
 
+## [v0.6.0](https://github.com/johannrudi/deep-learning-toolkit/releases/tag/v0.6.0) · 2026-12-26
+
+This version extends `dlk.nets` with `ComposedNet`, which wires existing networks into a directed acyclic graph, and with spectral normalization (`enable_spectral_norm`) for `ConvNet`, `ConvResNet`, the multi-level blocks, and the 1D EfficientNets. The 1D EfficientNet now covers all original V1 and V2 architectures, can be built without stem and head, offers style presets with GroupNorm pre-norms, and comes with a command line tool for inspecting the models. The residual block of `MLPResNet` is rebuilt after the convolutional multi-level block, and `ConvNet` gains adaptive average pooling.
+
+For GAN training, `dlk.loss` and `dlk.opt` add Lipschitz regularization of critics through finite-difference penalties and spectral norm regularization of the critic weights, and the generator step is compatible with CUDA graphs. Distributed training with DDP works on arbitrary accelerators through `torch.accelerator`, tears down the process group more robustly when a rank fails, and offers checks for replicas that drift apart. The training loops support autocast and non-blocking host-to-device transfers, the new `dlk.opt.monitor` replaces the previous `dlog` utilities for timings and statistics, and the new `dlk.data` module provides `DataLoaderConfig`. Config dataclasses cover torch optimizers, `dlk` schedulers, and `torch.compile`.
+
+Several changes break existing code. `MLPResNet` checkpoints from earlier versions no longer load, because submodules are renamed. Its blocks now sum their branches and default to GELU, `use_spectral_norm` is renamed to `enable_spectral_norm`, and `use_dropout` becomes a float `dropout`. The custom small EfficientNets are renamed to `BB0` and up. Networks take activation factories instead of `nn.Module` instances. The package source moves to `src/dlk`, and `numpy` is now an explicit dependency. The build, documentation website, license headers, and agent tooling are reworked, with no effect on the public API.
+
+[Full notes](docs/releases/v0.6.0.md) ·
+[Compare](https://github.com/johannrudi/deep-learning-toolkit/compare/v0.5.0...v0.6.0)
+
 ## [v0.5.0](https://github.com/johannrudi/deep-learning-toolkit/releases/tag/v0.5.0) · 2026-08-07
 
 This version introduces full Distributed Data Parallel (DDP) support for training on multi-GPU systems. `dlk.opt` now provides building blocks for distributed training, rank-aware train loops for both supervised learning and GAN training, and distributed profiling to measure performance scaling. The release also includes distributed checkpoint loading and a comprehensive guide to distributed training workflows.
