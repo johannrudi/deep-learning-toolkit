@@ -24,16 +24,20 @@ In this repository, `.github/workflows/release.yml` uploads the distributions to
 The step that surprises people is the trigger. Pushing a tag publishes nothing. The workflow listens only for a **published GitHub release**, which means a draft release sits inert until you publish it. Everything after that becomes permanent, because PyPI refuses to reuse a filename and Zenodo cannot delete a record.
 <!-- </only-project> -->
 
-!!! note "Before you start"
-
-    Decide which branch releases come off and merge into it before you begin; nothing in the tooling enforces it. You need `gh` authenticated against the repository and permission to push tags. `[tool.uv] required-version` in `pyproject.toml` pins the supported `uv` range, and a `uv` outside it refuses to run.
-
-    Targets that need a missing file, such as `CITATION.cff` for `make citation`, print `SKIPPED` and succeed: that part of the release is not set up in this repository.
+> [!NOTE]
+> **Before you start**
+>
+> Decide which branch releases come off and merge into it before you begin; nothing in the tooling enforces it. You need `gh` authenticated against the repository and permission to push tags. `[tool.uv] required-version` in `pyproject.toml` pins the supported `uv` range, and a `uv` outside it refuses to run.
+>
+> Targets that need a missing file, such as `CITATION.cff` for `make citation`, print `SKIPPED` and succeed: that part of the release is not set up in this repository.
 
 <!-- <only-project> -->
-!!! note "Before you start in this repository"
 
-    `release.yml` reacts to the release event regardless of which commit the tag names, so it will publish from any branch. For the archive, the repository must already be enabled in Zenodo ([archiving a GitHub repository]). The build job compares the tag against `project.version` and fails before building if they disagree, which is what catches a mistyped tag.
+> [!NOTE]
+> **Before you start in this repository**
+>
+> `release.yml` reacts to the release event regardless of which commit the tag names, so it will publish from any branch. For the archive, the repository must already be enabled in Zenodo ([archiving a GitHub repository]). The build job compares the tag against `project.version` and fails before building if they disagree, which is what catches a mistyped tag.
+
 <!-- </only-project> -->
 
 ## Verifying the working tree
@@ -50,9 +54,12 @@ make check license-check testq
 Expect clean reports from `ruff`, `ty`, and `reuse`, and a pytest summary with no failures.
 
 <!-- <only-project> -->
-!!! info "pytest warnings"
 
-    The profiler test reports that `torch.profiler` clears events at the end of each cycle, and that warning is expected. Read anything else `pytest` prints before you continue.
+> [!TIP]
+> **pytest warnings in this repository**
+>
+> The profiler test reports that `torch.profiler` clears events at the end of each cycle, and that warning is expected. Read anything else `pytest` prints before you continue.
+
 <!-- </only-project> -->
 
 ### Step 2: Confirm the lock file is current
@@ -99,25 +106,30 @@ Example:
 claude --model=haiku --effort=high "Please use the skill write-release-notes, performed at step 4 of the guide docs/dev/guides/releasing.md."
 ```
 
-!!! info "Target model tier"
+> [!WARNING]
+> **Step ordering constraint**
+>
+> Run it after Step 3 and **never before**. The skill reads the new version out of `pyproject.toml`, and a version whose tag already exists with commits on top of it leaves it nothing to write up, so it stops and says so.
 
-    A small model suffices: Claude Haiku, the GPT mini models, or an open-weight model of the GLM Air class. The skill's scripts fill in every mechanical value and check the result, leaving the agent the Summary prose and the grouping of the bullets.
+> [!TIP]
+> **Target model tier**
+>
+> A small model suffices: Claude Haiku, the GPT mini models, or an open-weight model of the GLM Air class. The skill's scripts fill in every mechanical value and check the result, leaving the agent the Summary prose and the grouping of the bullets.
 
-!!! warning "Step ordering constraint"
+> [!TIP]
+> **Double-check the agent's output**
+>
+> Read the result before committing it. An agent can group and phrase the entries, and it cannot know which of them a user actually cares about, so the `## Summary` is the part worth rewriting by hand. The skill checks its own work with `draft_release_notes.sh --check`, which catches a leftover scaffold heading, a wrong date, and a commit no bullet cites. Whether the Summary is true is still yours to judge.
 
-    Run it after Step 3 and **never before**. The skill reads the new version out of `pyproject.toml`, and a version whose tag already exists with commits on top of it leaves it nothing to write up, so it stops and says so.
+> [!NOTE]
+> **About the agent's workflow**
+>
+> The agent drafts the file with `.agents/skills/write-release-notes/scripts/draft_release_notes.sh`, which detects the commit range, drops the version-bump commits, and fills in the frontmatter, one bullet per commit, and the `## Changed files` histograms.
+>
+ > Once the notes are final, it collects them into the index pages with `.agents/skills/write-release-notes/scripts/collect_changelog.sh`. Run that yourself whenever the notes changed outside the skill, for instance after rewriting a `## Summary` by hand. It rewrites `CHANGELOG.md` and `docs/releases/index.md` from every file in `docs/releases/`, so the two never drift apart. `--check` reports whether either is stale and writes nothing, and `--print` sends both to stdout.
+>
+  > Because the `## Summary` is lifted verbatim into pages that carry no changelog, a sentence there pointing at "the changelog below" reads as a dangling reference. Keep the Summary self-contained.
 
-!!! tip "Double-check the agent's output"
-
-    Read the result before committing it. An agent can group and phrase the entries, and it cannot know which of them a user actually cares about, so the `## Summary` is the part worth rewriting by hand. The skill checks its own work with `draft_release_notes.sh --check`, which catches a leftover scaffold heading, a wrong date, and a commit no bullet cites. Whether the Summary is true is still yours to judge.
-
-??? info "About the agent's workflow"
-
-    The agent drafts the file with `.agents/skills/write-release-notes/scripts/draft_release_notes.sh`, which detects the commit range, drops the version-bump commits, and fills in the frontmatter, one bullet per commit, and the `## Changed files` histograms.
-
-    Once the notes are final, it collects them into the index pages with `.agents/skills/write-release-notes/scripts/collect_changelog.sh`. Run that yourself whenever the notes changed outside the skill, for instance after rewriting a `## Summary` by hand. It rewrites `CHANGELOG.md` and `docs/releases/index.md` from every file in `docs/releases/`, so the two never drift apart. `--check` reports whether either is stale and writes nothing, and `--print` sends both to stdout.
-
-    Because the `## Summary` is lifted verbatim into pages that carry no changelog, a sentence there pointing at "the changelog below" reads as a dangling reference. Keep the Summary self-contained.
 <!-- </only-project> -->
 
 ### Step 5: Review and commit
@@ -172,9 +184,8 @@ Keep that shell open, because the remaining steps refer to `$tag`. The pushed ta
 
 ### Step 7: Create the GitHub release
 
-!!! warning
-
-    Publishing the release starts any publishing workflow of the repository.
+> [!WARNING]
+> Publishing the release starts any publishing workflow of the repository.
 
 ```sh
 make release-body | gh release create "$tag" --verify-tag --notes-file -
