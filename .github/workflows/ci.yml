@@ -17,7 +17,7 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   UV_LOCKED: 1
-  # keep `uv run` in the Makefile from resyncing away the CPU-only environment
+  # keep `uv run` in the Makefile from resyncing
   UV_NO_SYNC: 1
 
 jobs:
@@ -37,8 +37,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           # keep matrix jobs from racing on the same cache key
           cache-suffix: ${{ matrix.target }}
-      # create .venv with the CPU-only torch build, skipping the CUDA wheels
-      - name: Sync with the cpu group
+      - name: Create .venv with the CPU-only torch build
         run: uv sync --group cpu
       - name: Run make ${{ matrix.target }}
         run: make ${{ matrix.target }}
