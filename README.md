@@ -182,13 +182,9 @@ This project uses the conventions of the [Google Python Style Guide].
 
 Every released version is listed in [`CHANGELOG.md`], each entry summarizing what changed. Those notes add the per-commit changelog and the changed files of the release.
 
----
-
 ## Citing
 
 Citation metadata is provided in [`CITATION.cff`], which GitHub renders under "Cite this repository". Releases are archived on [Zenodo], which mints a DOI for each version.
-
----
 
 ## License
 
@@ -209,4 +205,4 @@ Every file carries its copyright and license as an SPDX header, a `.license` fil
 [PyTorch index]: https://pytorch.org/get-started/locally/
 [REUSE specification]: https://reuse.software/spec/
 [uv]: https://docs.astral.sh/uv/
-[Zenodo]: https://zenodo.org/
+[Zenodo]: https://doi.org/10.5281/zenodo.21345884

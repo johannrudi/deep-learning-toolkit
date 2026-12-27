@@ -7,6 +7,7 @@ message: "If you use this software, please cite it using the metadata from this 
 title: "Deep Learning Toolkit: Reusable PyTorch building blocks for artificial intelligence and scientific machine learning"
 abstract: "A Python library of reusable PyTorch components for artificial intelligence and scientific machine learning: neural network architectures, training loops, learning rate schedulers, loss functions, metrics, and utilities."
 type: software
+doi: 10.5281/zenodo.21345884
 authors:
   - family-names: Rudi
     given-names: Johann
@@ -20,6 +21,7 @@ url: "https://github.com/johannrudi/deep-learning-toolkit"
 keywords:
   - artificial intelligence
   - deep learning
+  - high-performance computing
   - machine learning
   - neural networks
   - scientific computing
